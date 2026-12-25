@@ -1,0 +1,10 @@
+{
+  "name": "ToonStream+",
+  "short_name": "ToonStream+",
+  "description": "Apple TV+ inspired anime & cartoon streaming platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": []
+}

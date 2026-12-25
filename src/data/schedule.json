@@ -1,0 +1,116 @@
+{
+  "monday": [
+    {
+      "time": "7:30 pm",
+      "title": "PSYREN",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "10:00 pm",
+      "title": "Naruto: Shippuden",
+      "note": "NEW EPISODE"
+    }
+  ],
+  "tuesday": [
+    {
+      "time": "9:30 pm",
+      "title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "note": "NEW EPISODE"
+    }
+  ],
+  "wednesday": [
+    {
+      "time": "8:30 pm",
+      "title": "The Detective Is Already Dead",
+      "note": "NEW EPISODE"
+    }
+  ],
+  "thursday": [
+    {
+      "time": "9:30 pm",
+      "title": "Dragon Ball Super: Beerus",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "10:00 pm",
+      "title": "The Ramparts of Ice",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "10:00 pm",
+      "title": "The Exiled Heavy Knight Knows How to Game the System",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "11:00 pm",
+      "title": "The Iceblade Sorcerer Shall Rule the World II",
+      "note": "NEW EPISODE"
+    }
+  ],
+  "friday": [
+    {
+      "time": "3:00 pm",
+      "title": "JoJo’s Bizarre Adventure (STEEL BALL RUN)",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "6:00 pm",
+      "title": "Devils' Crest",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "8:00 pm",
+      "title": "The Apothecary Diaries",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "10:00 pm",
+      "title": "Firefly Wedding",
+      "note": "NEW EPISODE"
+    }
+  ],
+  "saturday": [
+    {
+      "time": "7:30 pm",
+      "title": "The Seven Knights of the Marronnier Kingdom",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "7:30 pm",
+      "title": "A Wild Last Boss Appeared!",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "8:30 pm",
+      "title": "Love Unseen Beneath the Clear Night Sky",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "10:30 pm",
+      "title": "Ranma (2024)",
+      "note": "NEW EPISODE"
+    }
+  ],
+  "sunday": [
+    {
+      "time": "3:00 pm",
+      "title": "Blue Box",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "7:30 pm",
+      "title": "Even Though I'm a Super Timid Noble Girl, I Accepted the Bet From My Cunning Fiancé",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "9:30 pm",
+      "title": "Overgeared",
+      "note": "NEW EPISODE"
+    },
+    {
+      "time": "24:00 pm",
+      "title": "As a Reincarnated Aristocrat, I’ll Use My Appraisal Skill to Rise in the World",
+      "note": "NEW EPISODE"
+    }
+  ]
+}

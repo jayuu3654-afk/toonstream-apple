@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Abyss",
+    "match": "abyssplayer.com",
+    "embed": "https://abyssplayer.com/{id}",
+    "download": "https://download.openx.xyz/?v={id}",
+    "enabled": true,
+    "position": 1
+  },
+  {
+    "name": "Streamruby",
+    "match": "streamruby.com",
+    "embed": "https://streamruby.com/e/{id}.html",
+    "download": "https://streamruby.com/d/{id}.html",
+    "enabled": true,
+    "position": 2
+  },
+  {
+    "name": "UPNShare",
+    "match": "upns.one",
+    "embed": "https://cloudy.upns.one/#{id}",
+    "download": "https://cloudy.upns.one/#{id}&dl=1",
+    "enabled": true,
+    "position": 3
+  },
+  {
+    "name": "GDMirrorbot",
+    "match": "gdmirrorbot.nl",
+    "embed": "https://gdmirrorbot.nl/embed/{id}",
+    "download": "https://gdmirrorbot.nl/file/{id}",
+    "enabled": true,
+    "position": 4
+  },
+  {
+    "name": "Vidmoly",
+    "match": "vidmoly",
+    "embed": "https://vidmoly.biz/embed-{id}.html",
+    "download": "https://vidmoly.me/dl/{id}",
+    "enabled": true,
+    "position": 5
+  }
+]

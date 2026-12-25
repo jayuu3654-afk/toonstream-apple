@@ -1,0 +1,278 @@
+[
+  {
+    "name": "18+",
+    "slug": "18"
+  },
+  {
+    "name": "AIRTEL ANIME BOOTH",
+    "slug": "airtel-anime-booth"
+  },
+  {
+    "name": "Action",
+    "slug": "action"
+  },
+  {
+    "name": "Action & Adventure",
+    "slug": "action-adventure"
+  },
+  {
+    "name": "Adventure",
+    "slug": "adventure"
+  },
+  {
+    "name": "Amazon Max Player",
+    "slug": "amazon-max-player"
+  },
+  {
+    "name": "Amazon Prime Video",
+    "slug": "amazon-prime-video"
+  },
+  {
+    "name": "Ani-One India",
+    "slug": "ani-one-india"
+  },
+  {
+    "name": "Animation",
+    "slug": "animation"
+  },
+  {
+    "name": "Animation & Cartoon",
+    "slug": "animation-cartoon"
+  },
+  {
+    "name": "Animation & Cartoon Movies",
+    "slug": "animation-cartoon-movies"
+  },
+  {
+    "name": "Animation & Cartoon Series",
+    "slug": "animation-cartoon-series"
+  },
+  {
+    "name": "Anime",
+    "slug": "anime"
+  },
+  {
+    "name": "Anime Movies",
+    "slug": "anime-movies"
+  },
+  {
+    "name": "Anime Series",
+    "slug": "anime-series"
+  },
+  {
+    "name": "Animetimes",
+    "slug": "animetimes"
+  },
+  {
+    "name": "Bengali",
+    "slug": "bengali"
+  },
+  {
+    "name": "Cartoon Network",
+    "slug": "cartoon-network"
+  },
+  {
+    "name": "Chinese",
+    "slug": "chinese"
+  },
+  {
+    "name": "Comedy",
+    "slug": "comedy"
+  },
+  {
+    "name": "Crime",
+    "slug": "crime"
+  },
+  {
+    "name": "Crunchyroll",
+    "slug": "crunchyroll"
+  },
+  {
+    "name": "Disney",
+    "slug": "disney"
+  },
+  {
+    "name": "Documentary",
+    "slug": "documentary"
+  },
+  {
+    "name": "Drama",
+    "slug": "drama"
+  },
+  {
+    "name": "ETV Bal Bharti",
+    "slug": "etv-bal-bharti"
+  },
+  {
+    "name": "English",
+    "slug": "english"
+  },
+  {
+    "name": "Family",
+    "slug": "family"
+  },
+  {
+    "name": "Fan Hindi",
+    "slug": "fan-hindi"
+  },
+  {
+    "name": "Fantasy",
+    "slug": "fantasy"
+  },
+  {
+    "name": "Harem",
+    "slug": "harem"
+  },
+  {
+    "name": "Hentai",
+    "slug": "hentai"
+  },
+  {
+    "name": "Hindi",
+    "slug": "hindi"
+  },
+  {
+    "name": "Hindi Fan Dub",
+    "slug": "hindi-fan-dub"
+  },
+  {
+    "name": "Horror",
+    "slug": "horror"
+  },
+  {
+    "name": "Hungama",
+    "slug": "hungama"
+  },
+  {
+    "name": "JIO CINEMA",
+    "slug": "jio-cinema"
+  },
+  {
+    "name": "JIOHOSTAR",
+    "slug": "jiohostar"
+  },
+  {
+    "name": "Japaneses",
+    "slug": "japaneses"
+  },
+  {
+    "name": "Kannada",
+    "slug": "kannada"
+  },
+  {
+    "name": "Kids",
+    "slug": "kids"
+  },
+  {
+    "name": "Kinds Zone Pluse",
+    "slug": "kinds-zone-pluse"
+  },
+  {
+    "name": "Korean",
+    "slug": "korean"
+  },
+  {
+    "name": "Live Action",
+    "slug": "live-action"
+  },
+  {
+    "name": "Malyalam",
+    "slug": "malyalam"
+  },
+  {
+    "name": "Marathi",
+    "slug": "marathi"
+  },
+  {
+    "name": "Martial ART",
+    "slug": "martial-art"
+  },
+  {
+    "name": "Muse India YT",
+    "slug": "muse-india-yt"
+  },
+  {
+    "name": "Music",
+    "slug": "music"
+  },
+  {
+    "name": "Mystery",
+    "slug": "mystery"
+  },
+  {
+    "name": "NetFlix",
+    "slug": "netflix"
+  },
+  {
+    "name": "Nickelodean",
+    "slug": "nickelodean"
+  },
+  {
+    "name": "Ongoing",
+    "slug": "ongoing"
+  },
+  {
+    "name": "Romance",
+    "slug": "romance"
+  },
+  {
+    "name": "Sci-Fi & Fantasy",
+    "slug": "sci-fi-fantasy"
+  },
+  {
+    "name": "Sci-fi",
+    "slug": "sci-fi"
+  },
+  {
+    "name": "Science Fiction",
+    "slug": "science-fiction"
+  },
+  {
+    "name": "Sony Yay",
+    "slug": "sony-yay"
+  },
+  {
+    "name": "SonyLiv",
+    "slug": "sonyliv"
+  },
+  {
+    "name": "Sport",
+    "slug": "sport"
+  },
+  {
+    "name": "Superhero",
+    "slug": "superhero"
+  },
+  {
+    "name": "Supernatural",
+    "slug": "supernatural"
+  },
+  {
+    "name": "TV Movie",
+    "slug": "tv-movie"
+  },
+  {
+    "name": "Tamil",
+    "slug": "tamil"
+  },
+  {
+    "name": "Telugu",
+    "slug": "telugu"
+  },
+  {
+    "name": "Thriller",
+    "slug": "thriller"
+  },
+  {
+    "name": "War & Politics",
+    "slug": "war-politics"
+  },
+  {
+    "name": "Western",
+    "slug": "western"
+  },
+  {
+    "name": "Zee Cafe",
+    "slug": "zee-cafe"
+  }
+]

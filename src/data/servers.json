@@ -1,0 +1,162 @@
+[
+  {
+    "name": "Play",
+    "nickname": "Play",
+    "oldUrl": "https://as-cdn26.top/",
+    "url": "https://ravok.buzz/",
+    "order": 1,
+    "enabled": true
+  },
+  {
+    "name": "HubC",
+    "nickname": "HubC",
+    "oldUrl": "",
+    "url": "https://hdplay4u.tv/",
+    "order": 2,
+    "enabled": true
+  },
+  {
+    "name": "Short",
+    "nickname": "Short",
+    "oldUrl": "https://abyssplayer.com/",
+    "url": "",
+    "order": 3,
+    "enabled": true
+  },
+  {
+    "name": "Ruby",
+    "nickname": "Ruby\n",
+    "oldUrl": "https://streamruby.com/",
+    "url": "https://rubystm.com/",
+    "order": 4,
+    "enabled": true
+  },
+  {
+    "name": "filesunny",
+    "nickname": "filesunny",
+    "oldUrl": "https://filesunny-play.com/",
+    "url": "https://filesunny-play.com/",
+    "order": 5,
+    "enabled": true
+  },
+  {
+    "name": "MultiQ",
+    "nickname": "MultiQ",
+    "oldUrl": "https://blakiteapi.xyz/",
+    "url": "",
+    "order": 6,
+    "enabled": true
+  },
+  {
+    "name": "Watch/DL",
+    "nickname": "Watch/DL",
+    "oldUrl": "https://filesforever.link/",
+    "url": "",
+    "order": 7,
+    "enabled": true
+  },
+  {
+    "name": "SD",
+    "nickname": "SD",
+    "oldUrl": "https://sd.filesforever.link/",
+    "url": "https://filesforever.link/",
+    "order": 8,
+    "enabled": true
+  },
+  {
+    "name": "HD",
+    "nickname": "HD",
+    "oldUrl": "https://hd.filesforever.link/",
+    "url": "https://filesforever.link/",
+    "order": 9,
+    "enabled": true
+  },
+  {
+    "name": "FHD",
+    "nickname": "FHD",
+    "oldUrl": "https://fhd.filesforever.link/",
+    "url": "https://filesforever.link/",
+    "order": 10,
+    "enabled": true
+  },
+  {
+    "name": "Turbo",
+    "nickname": "Turbo",
+    "oldUrl": "https://turbovidhls.com/",
+    "url": "https://turbonewvid.com/",
+    "order": 11,
+    "enabled": true
+  },
+  {
+    "name": "Moly",
+    "nickname": "Moly",
+    "oldUrl": "https://vidmoly.biz/",
+    "url": "https://vidmoly.net/",
+    "order": 12,
+    "enabled": true
+  },
+  {
+    "name": "Moly",
+    "nickname": "Moly",
+    "oldUrl": "https://vidmoly.org/",
+    "url": "https://vidmoly.net/",
+    "order": 13,
+    "enabled": true
+  },
+  {
+    "name": "vidc",
+    "nickname": "vidc",
+    "oldUrl": "",
+    "url": "https://vidc.upns.pro/",
+    "order": 14,
+    "enabled": true
+  },
+  {
+    "name": "cloudy",
+    "nickname": "cloudy",
+    "oldUrl": "",
+    "url": "https://cloudy.upns.one/",
+    "order": 15,
+    "enabled": true
+  },
+  {
+    "name": "Turbo",
+    "nickname": "Turbo",
+    "oldUrl": "https://emturbovid.com/",
+    "url": "https://turbonewvid.com/",
+    "order": 16,
+    "enabled": true
+  },
+  {
+    "name": "voe",
+    "nickname": "voe",
+    "oldUrl": "https://voe.sx/",
+    "url": "",
+    "order": 17,
+    "enabled": true
+  },
+  {
+    "name": "vidara",
+    "nickname": "vidara",
+    "oldUrl": "https://vidara.to/",
+    "url": "",
+    "order": 18,
+    "enabled": true
+  },
+  {
+    "name": "LuluV",
+    "nickname": "LuluV",
+    "oldUrl": "",
+    "url": "https://luluvdoo.com/",
+    "order": 19,
+    "enabled": true
+  },
+  {
+    "name": "Vidstream",
+    "nickname": "Vidstream",
+    "oldUrl": "",
+    "url": "https://vidstreaming.xyz/",
+    "order": 20,
+    "enabled": false
+  }
+]

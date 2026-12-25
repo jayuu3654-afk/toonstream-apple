@@ -1,0 +1,778 @@
+[
+  {
+    "name": "1080p FHD",
+    "slug": "1080p-fhd"
+  },
+  {
+    "name": "480p",
+    "slug": "480p"
+  },
+  {
+    "name": "480p AMZN WEB-DLRunning time:1h 34m",
+    "slug": "480p-amzn-web-dlrunning-time1h-34m"
+  },
+  {
+    "name": "480p BDRip",
+    "slug": "480p-bdrip"
+  },
+  {
+    "name": "480p BDRipLanguage:English BD5.1 [Original]Running time:1h 23m",
+    "slug": "480p-bdriplanguageenglish-bd51-originalrunning-time1h-23m"
+  },
+  {
+    "name": "480p BDRipRelease Date:22 January 2023 (India)",
+    "slug": "480p-bdriprelease-date22-january-2023-india"
+  },
+  {
+    "name": "480p BDRipRunning time:1h 16min",
+    "slug": "480p-bdriprunning-time1h-16min"
+  },
+  {
+    "name": "480p BDRipRunning time:1h 25min",
+    "slug": "480p-bdriprunning-time1h-25min"
+  },
+  {
+    "name": "480p BDRipRunning time:1h 30min",
+    "slug": "480p-bdriprunning-time1h-30min"
+  },
+  {
+    "name": "480p BDRipRunning time:1h 35min",
+    "slug": "480p-bdriprunning-time1h-35min"
+  },
+  {
+    "name": "480p BDRipRunning time:1h 9min",
+    "slug": "480p-bdriprunning-time1h-9min"
+  },
+  {
+    "name": "480p BDRipRunning time:1hour 41min",
+    "slug": "480p-bdriprunning-time1hour-41min"
+  },
+  {
+    "name": "480p BDRipRunning time:1hour 48min",
+    "slug": "480p-bdriprunning-time1hour-48min"
+  },
+  {
+    "name": "480p BDRipRunning time:23min",
+    "slug": "480p-bdriprunning-time23min"
+  },
+  {
+    "name": "480p BDRipRunning time:25min",
+    "slug": "480p-bdriprunning-time25min"
+  },
+  {
+    "name": "480p BDRipRunningtime: 1h 19m",
+    "slug": "480p-bdriprunningtime-1h-19m"
+  },
+  {
+    "name": "480p BDRipRunningtime: 1h 30min",
+    "slug": "480p-bdriprunningtime-1h-30min"
+  },
+  {
+    "name": "480p BDRipRunningtime: 1h 33m",
+    "slug": "480p-bdriprunningtime-1h-33m"
+  },
+  {
+    "name": "480p BDRipRunningtime: 23min",
+    "slug": "480p-bdriprunningtime-23min"
+  },
+  {
+    "name": "480p BDRipSubtitle:English",
+    "slug": "480p-bdripsubtitleenglish"
+  },
+  {
+    "name": "480p BRRipRunning time:1h 27min",
+    "slug": "480p-brriprunning-time1h-27min"
+  },
+  {
+    "name": "480p BRRipRunning time:1h 30min",
+    "slug": "480p-brriprunning-time1h-30min"
+  },
+  {
+    "name": "480p HDRipRunning time:52min",
+    "slug": "480p-hdriprunning-time52min"
+  },
+  {
+    "name": "480p HDTVRunningtime: 53min",
+    "slug": "480p-hdtvrunningtime-53min"
+  },
+  {
+    "name": "480p NF WEB-DLRunning time:1h 40min",
+    "slug": "480p-nf-web-dlrunning-time1h-40min"
+  },
+  {
+    "name": "480p NF WEB-DLRunning time:23min per Epi",
+    "slug": "480p-nf-web-dlrunning-time23min-per-epi"
+  },
+  {
+    "name": "480p NF WEB-DLRunning time:2h 1m",
+    "slug": "480p-nf-web-dlrunning-time2h-1m"
+  },
+  {
+    "name": "480p NF WEB-DLRunningtime: 14min",
+    "slug": "480p-nf-web-dlrunningtime-14min"
+  },
+  {
+    "name": "480p WEB-DLRunning time:1h 12min",
+    "slug": "480p-web-dlrunning-time1h-12min"
+  },
+  {
+    "name": "480p WEB-DLRunning time:1h 14min",
+    "slug": "480p-web-dlrunning-time1h-14min"
+  },
+  {
+    "name": "480p WEB-DLRunning time:1h 15min",
+    "slug": "480p-web-dlrunning-time1h-15min"
+  },
+  {
+    "name": "480p WEB-DLRunning time:1h 21m",
+    "slug": "480p-web-dlrunning-time1h-21m"
+  },
+  {
+    "name": "480p WEB-DLRunning time:1h 25m",
+    "slug": "480p-web-dlrunning-time1h-25m"
+  },
+  {
+    "name": "480p WEB-DLRunning time:1h 27m",
+    "slug": "480p-web-dlrunning-time1h-27m"
+  },
+  {
+    "name": "480p WEB-DLRunning time:1h 28min",
+    "slug": "480p-web-dlrunning-time1h-28min"
+  },
+  {
+    "name": "480p WEB-DLRunning time:1h 45m",
+    "slug": "480p-web-dlrunning-time1h-45m"
+  },
+  {
+    "name": "480p WEB-DLRunning time:21min",
+    "slug": "480p-web-dlrunning-time21min"
+  },
+  {
+    "name": "480p WEB-DLRunning time:22min",
+    "slug": "480p-web-dlrunning-time22min"
+  },
+  {
+    "name": "480p WEB-DLRunning time:23min",
+    "slug": "480p-web-dlrunning-time23min"
+  },
+  {
+    "name": "480p WEB-DLRunning time:48min",
+    "slug": "480p-web-dlrunning-time48min"
+  },
+  {
+    "name": "480p WEB-DLRunningtime: 25 min",
+    "slug": "480p-web-dlrunningtime-25-min"
+  },
+  {
+    "name": "480p WEB-DLRunningtime: 1h 9m",
+    "slug": "480p-web-dlrunningtime-1h-9m"
+  },
+  {
+    "name": "480p WEB-DLRunningtime: 23min",
+    "slug": "480p-web-dlrunningtime-23min"
+  },
+  {
+    "name": "480p WEB-DLRunningtime: 25 min per Epi",
+    "slug": "480p-web-dlrunningtime-25-min-per-epi"
+  },
+  {
+    "name": "480p WEB-DLRunning time: 43min",
+    "slug": "480p-web-dlrunning-time-43min"
+  },
+  {
+    "name": "480pRuning Time:1h 47min",
+    "slug": "480pruning-time1h-47min"
+  },
+  {
+    "name": "480pRuningTime: 1h 47min",
+    "slug": "480pruningtime-1h-47min"
+  },
+  {
+    "name": "480pRunning Time:1 hr 58 min",
+    "slug": "480prunning-time1-hr-58-min"
+  },
+  {
+    "name": "480pRunning time:1h 12min",
+    "slug": "480prunning-time1h-12min"
+  },
+  {
+    "name": "480pRunning time:1h 14min",
+    "slug": "480prunning-time1h-14min"
+  },
+  {
+    "name": "480pRunning time:1h 15min",
+    "slug": "480prunning-time1h-15min"
+  },
+  {
+    "name": "480pRunning time:1h 17min",
+    "slug": "480prunning-time1h-17min"
+  },
+  {
+    "name": "480pRunning time:1h 20min",
+    "slug": "480prunning-time1h-20min"
+  },
+  {
+    "name": "480pRunning time:1h 22min",
+    "slug": "480prunning-time1h-22min"
+  },
+  {
+    "name": "480pRunning time:1h 23min",
+    "slug": "480prunning-time1h-23min"
+  },
+  {
+    "name": "480pRunning time:1h 24min",
+    "slug": "480prunning-time1h-24min"
+  },
+  {
+    "name": "480pRunning time:1h 26m",
+    "slug": "480prunning-time1h-26m"
+  },
+  {
+    "name": "480pRunning time:1h 29min",
+    "slug": "480prunning-time1h-29min"
+  },
+  {
+    "name": "480pRunning time:1h 33min",
+    "slug": "480prunning-time1h-33min"
+  },
+  {
+    "name": "480pRunning time:1h 35m",
+    "slug": "480prunning-time1h-35m"
+  },
+  {
+    "name": "480pRunning time:1h 36min",
+    "slug": "480prunning-time1h-36min"
+  },
+  {
+    "name": "480pRunning time:1h 37m",
+    "slug": "480prunning-time1h-37m"
+  },
+  {
+    "name": "480pRunning time:1h 37min",
+    "slug": "480prunning-time1h-37min"
+  },
+  {
+    "name": "480pRunning time:1h 39m",
+    "slug": "480prunning-time1h-39m"
+  },
+  {
+    "name": "480pRunning time:1h 45min",
+    "slug": "480prunning-time1h-45min"
+  },
+  {
+    "name": "480pRunning time:1h 51min",
+    "slug": "480prunning-time1h-51min"
+  },
+  {
+    "name": "480pRunning time:1h 57min",
+    "slug": "480prunning-time1h-57min"
+  },
+  {
+    "name": "480pRunning time:22min",
+    "slug": "480prunning-time22min"
+  },
+  {
+    "name": "480pRunning time:23min",
+    "slug": "480prunning-time23min"
+  },
+  {
+    "name": "480pRunning time:24min",
+    "slug": "480prunning-time24min"
+  },
+  {
+    "name": "480pRunning time:25min",
+    "slug": "480prunning-time25min"
+  },
+  {
+    "name": "480pRunning time:55min",
+    "slug": "480prunning-time55min"
+  },
+  {
+    "name": "480pRunningtime:25min",
+    "slug": "480prunningtime25min"
+  },
+  {
+    "name": "480pRunningtime: 1h 23min",
+    "slug": "480prunningtime-1h-23min"
+  },
+  {
+    "name": "720p",
+    "slug": "720p"
+  },
+  {
+    "name": "720p HD",
+    "slug": "720p-hd"
+  },
+  {
+    "name": "720p WEB-DLRunning Time:1 hour 45 minutes",
+    "slug": "720p-web-dlrunning-time1-hour-45-minutes"
+  },
+  {
+    "name": "720pHD",
+    "slug": "720phd"
+  },
+  {
+    "name": "720p HD",
+    "slug": "720p-hd"
+  },
+  {
+    "name": "Bangla)",
+    "slug": "bangla"
+  },
+  {
+    "name": "Bengali",
+    "slug": "bengali"
+  },
+  {
+    "name": "Chinese",
+    "slug": "chinese"
+  },
+  {
+    "name": "Crunchyroll WEB-DLRunning Time:24 Min Per Epi",
+    "slug": "crunchyroll-web-dlrunning-time24-min-per-epi"
+  },
+  {
+    "name": "Eng",
+    "slug": "eng"
+  },
+  {
+    "name": "Englis",
+    "slug": "englis"
+  },
+  {
+    "name": "English",
+    "slug": "english"
+  },
+  {
+    "name": "English - Japanese",
+    "slug": "english-japanese"
+  },
+  {
+    "name": "English - Tamil - Telugu - malayalamQuality:1080p FHD",
+    "slug": "english-tamil-telugu-malayalamquality1080p-fhd"
+  },
+  {
+    "name": "English - Tamil - TeluguQuality:1080p FHD",
+    "slug": "english-tamil-teluguquality1080p-fhd"
+  },
+  {
+    "name": "English 2.0",
+    "slug": "english-20"
+  },
+  {
+    "name": "English 2.0 [BD]",
+    "slug": "english-20-bd"
+  },
+  {
+    "name": "English 2.0 [Org.]",
+    "slug": "english-20-org"
+  },
+  {
+    "name": "English 5.1",
+    "slug": "english-51"
+  },
+  {
+    "name": "English BD5.1 [Original]Quality:1080p FHD",
+    "slug": "english-bd51-originalquality1080p-fhd"
+  },
+  {
+    "name": "English DD5.1",
+    "slug": "english-dd51"
+  },
+  {
+    "name": "English [Dual Audio]Quality:1080p FHD",
+    "slug": "english-dual-audioquality1080p-fhd"
+  },
+  {
+    "name": "English [Original]",
+    "slug": "english-original"
+  },
+  {
+    "name": "EnglishQuality:1080p FHD",
+    "slug": "englishquality1080p-fhd"
+  },
+  {
+    "name": "Fan Dub (Hindi",
+    "slug": "fan-dub-hindi"
+  },
+  {
+    "name": "Fan Hindi",
+    "slug": "fan-hindi"
+  },
+  {
+    "name": "French",
+    "slug": "french"
+  },
+  {
+    "name": "Hindi",
+    "slug": "hindi"
+  },
+  {
+    "name": "Hindi - English",
+    "slug": "hindi-english"
+  },
+  {
+    "name": "Hindi - English - Japanese",
+    "slug": "hindi-english-japanese"
+  },
+  {
+    "name": "Hindi - English - Japnese - Telugu",
+    "slug": "hindi-english-japnese-telugu"
+  },
+  {
+    "name": "Hindi - English - Tamil - Telugu]",
+    "slug": "hindi-english-tamil-telugu"
+  },
+  {
+    "name": "Hindi - EnglishQuality:1080p FHD",
+    "slug": "hindi-englishquality1080p-fhd"
+  },
+  {
+    "name": "Hindi - Englsih - Japanese",
+    "slug": "hindi-englsih-japanese"
+  },
+  {
+    "name": "Hindi - Jap",
+    "slug": "hindi-jap"
+  },
+  {
+    "name": "Hindi - Japanese",
+    "slug": "hindi-japanese"
+  },
+  {
+    "name": "Hindi - Tamil",
+    "slug": "hindi-tamil"
+  },
+  {
+    "name": "Hindi - Tamil - Telugu",
+    "slug": "hindi-tamil-telugu"
+  },
+  {
+    "name": "Hindi - Tamil - Telugu - Malayalam - Kannada - Marathi - Bengali - Odia - Gujarati - Assamese - Punjabi - English",
+    "slug": "hindi-tamil-telugu-malayalam-kannada-marathi-bengali-odia-gujarati-assamese-punjabi-english"
+  },
+  {
+    "name": "Hindi -English [Original]Quality:1080p FHD",
+    "slug": "hindi-english-originalquality1080p-fhd"
+  },
+  {
+    "name": "Hindi DD2.0",
+    "slug": "hindi-dd20"
+  },
+  {
+    "name": "Hindi DD2.0 [Org. NF-DL Audio]Quality: 1080p FHD",
+    "slug": "hindi-dd20-org-nf-dl-audioquality-1080p-fhd"
+  },
+  {
+    "name": "Hindi DD2.0 [Org. DTH Audio]Quality:1080p FHD",
+    "slug": "hindi-dd20-org-dth-audioquality1080p-fhd"
+  },
+  {
+    "name": "Hindi DD2.0 [Org. TV-DL Audio]Quality:1080p FHD",
+    "slug": "hindi-dd20-org-tv-dl-audioquality1080p-fhd"
+  },
+  {
+    "name": "Hindi Dub [Crunchyroll]Quality:1080p FHD",
+    "slug": "hindi-dub-crunchyrollquality1080p-fhd"
+  },
+  {
+    "name": "Hindi Fan Dub",
+    "slug": "hindi-fan-dub"
+  },
+  {
+    "name": "Hindi Fan Dub - Japanese",
+    "slug": "hindi-fan-dub-japanese"
+  },
+  {
+    "name": "Hindi [AMZN 1st Dub]",
+    "slug": "hindi-amzn-1st-dub"
+  },
+  {
+    "name": "Hindi [CN 1st Dub]",
+    "slug": "hindi-cn-1st-dub"
+  },
+  {
+    "name": "Hindi [ETV Dub]Quality:1080p FHD HEVC",
+    "slug": "hindi-etv-dubquality1080p-fhd-hevc"
+  },
+  {
+    "name": "Hindi [Fan Dub]",
+    "slug": "hindi-fan-dub"
+  },
+  {
+    "name": "Hindi [Fn Dub]",
+    "slug": "hindi-fn-dub"
+  },
+  {
+    "name": "Hindi [Hungama Dub]",
+    "slug": "hindi-hungama-dub"
+  },
+  {
+    "name": "Hindi [Hungama TV Dubbed]+ Tamil + Telugu + JapneseQuality:1080p FHD",
+    "slug": "hindi-hungama-tv-dubbed-tamil-telugu-japnesequality1080p-fhd"
+  },
+  {
+    "name": "Hindi [Muse India]",
+    "slug": "hindi-muse-india"
+  },
+  {
+    "name": "Hindi [Official Dubbed]",
+    "slug": "hindi-official-dubbed"
+  },
+  {
+    "name": "Hindi [Org. CR WEB Audio]Quality:1080p FHD",
+    "slug": "hindi-org-cr-web-audioquality1080p-fhd"
+  },
+  {
+    "name": "Hindi [Org. CR Audio]Runningtime: 25minQuality:1080p FHD",
+    "slug": "hindi-org-cr-audiorunningtime-25minquality1080p-fhd"
+  },
+  {
+    "name": "Hindi [Org. DTH Audio]",
+    "slug": "hindi-org-dth-audio"
+  },
+  {
+    "name": "Hindi [Org. JC WEB Audio] {2nd Dub}Quality:1080p FHD",
+    "slug": "hindi-org-jc-web-audio-2nd-dubquality1080p-fhd"
+  },
+  {
+    "name": "Hindi [Org. NF Audio] {2ND Dub}Quality:1080p FHD",
+    "slug": "hindi-org-nf-audio-2nd-dubquality1080p-fhd"
+  },
+  {
+    "name": "Hindi [Original]",
+    "slug": "hindi-original"
+  },
+  {
+    "name": "Hindi [Star Utsav 1st Dub]Quality:1080p FHD",
+    "slug": "hindi-star-utsav-1st-dubquality1080p-fhd"
+  },
+  {
+    "name": "Hindi [Zee Cafe 2nd Dub]",
+    "slug": "hindi-zee-cafe-2nd-dub"
+  },
+  {
+    "name": "Hindi {1st & 2nd Dub}Quality:1080p FHD",
+    "slug": "hindi-1st-2nd-dubquality1080p-fhd"
+  },
+  {
+    "name": "Hindi-Chinese",
+    "slug": "hindi-chinese"
+  },
+  {
+    "name": "Hindi-Eng",
+    "slug": "hindi-eng"
+  },
+  {
+    "name": "Hindi-Eng-Jap",
+    "slug": "hindi-eng-jap"
+  },
+  {
+    "name": "Hindi-English-Japanese",
+    "slug": "hindi-english-japanese"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu",
+    "slug": "hindi-tamil-telugu"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-Eng",
+    "slug": "hindi-tamil-telugu-eng"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-Eng-Chinese",
+    "slug": "hindi-tamil-telugu-eng-chinese"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-Eng-Jap",
+    "slug": "hindi-tamil-telugu-eng-jap"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-English",
+    "slug": "hindi-tamil-telugu-english"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-English-Japanese",
+    "slug": "hindi-tamil-telugu-english-japanese"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-Japanese",
+    "slug": "hindi-tamil-telugu-japanese"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-Kannada-English-Japanese",
+    "slug": "hindi-tamil-telugu-kannada-english-japanese"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-Kannada-Japanese",
+    "slug": "hindi-tamil-telugu-kannada-japanese"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-Malayalam-Bengali-English-Japanese",
+    "slug": "hindi-tamil-telugu-malayalam-bengali-english-japanese"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-Malayalam-Bengali-Kannada-Marathi",
+    "slug": "hindi-tamil-telugu-malayalam-bengali-kannada-marathi"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-Malayalam-Kannada-Bengali-English-Japanese",
+    "slug": "hindi-tamil-telugu-malayalam-kannada-bengali-english-japanese"
+  },
+  {
+    "name": "Hindi-Tamil-Telugu-Malayalam-Kannada-Bengali-Marathi",
+    "slug": "hindi-tamil-telugu-malayalam-kannada-bengali-marathi"
+  },
+  {
+    "name": "HindiQuality:1080p",
+    "slug": "hindiquality1080p"
+  },
+  {
+    "name": "HindiQuality:1080p FHD",
+    "slug": "hindiquality1080p-fhd"
+  },
+  {
+    "name": "HindiQuality:720p HD",
+    "slug": "hindiquality720p-hd"
+  },
+  {
+    "name": "Hindi[Urdu]",
+    "slug": "hindiurdu"
+  },
+  {
+    "name": "Hindi  [Org. AMZN Audio]",
+    "slug": "hindi-org-amzn-audio"
+  },
+  {
+    "name": "Hindi [ETV Dub]",
+    "slug": "hindi-etv-dub"
+  },
+  {
+    "name": "Hindi [Org. AMZN 2nd Dub & DTH 1st Dub]",
+    "slug": "hindi-org-amzn-2nd-dub-dth-1st-dub"
+  },
+  {
+    "name": "Hungama TVLanguage:Japanese",
+    "slug": "hungama-tvlanguagejapanese"
+  },
+  {
+    "name": "Jap",
+    "slug": "jap"
+  },
+  {
+    "name": "Japanes",
+    "slug": "japanes"
+  },
+  {
+    "name": "Japanese",
+    "slug": "japanese"
+  },
+  {
+    "name": "Japanese 2.0",
+    "slug": "japanese-20"
+  },
+  {
+    "name": "Japanese [BD]",
+    "slug": "japanese-bd"
+  },
+  {
+    "name": "Japanese [Triple Audio]Quality:1080p FHD",
+    "slug": "japanese-triple-audioquality1080p-fhd"
+  },
+  {
+    "name": "JapaneseQuality:1080p FHD",
+    "slug": "japanesequality1080p-fhd"
+  },
+  {
+    "name": "Japanese{2nd Dub By Muse}",
+    "slug": "japanese2nd-dub-by-muse"
+  },
+  {
+    "name": "Japnese",
+    "slug": "japnese"
+  },
+  {
+    "name": "Japneses",
+    "slug": "japneses"
+  },
+  {
+    "name": "Kannada",
+    "slug": "kannada"
+  },
+  {
+    "name": "Kannda",
+    "slug": "kannda"
+  },
+  {
+    "name": "Korean",
+    "slug": "korean"
+  },
+  {
+    "name": "Mal",
+    "slug": "mal"
+  },
+  {
+    "name": "Malayalam",
+    "slug": "malayalam"
+  },
+  {
+    "name": "MalayalamQuality:1080p FHD",
+    "slug": "malayalamquality1080p-fhd"
+  },
+  {
+    "name": "Mandarin",
+    "slug": "mandarin"
+  },
+  {
+    "name": "Marathi",
+    "slug": "marathi"
+  },
+  {
+    "name": "Multi",
+    "slug": "multi"
+  },
+  {
+    "name": "Multi Audio",
+    "slug": "multi-audio"
+  },
+  {
+    "name": "Punjabi",
+    "slug": "punjabi"
+  },
+  {
+    "name": "Russian",
+    "slug": "russian"
+  },
+  {
+    "name": "Tamil",
+    "slug": "tamil"
+  },
+  {
+    "name": "Telugu",
+    "slug": "telugu"
+  },
+  {
+    "name": "Telugu {Softcoded}Running time:1h 40min",
+    "slug": "telugu-softcodedrunning-time1h-40min"
+  },
+  {
+    "name": "Telugu- English",
+    "slug": "telugu-english"
+  },
+  {
+    "name": "Urdu",
+    "slug": "urdu"
+  },
+  {
+    "name": "Urdu 2.0 [KZP ]",
+    "slug": "urdu-20-kzp-"
+  },
+  {
+    "name": "[Fan+Hindi] -English-Japanese",
+    "slug": "fanhindi-english-japanese"
+  },
+  {
+    "name": "english",
+    "slug": "english"
+  }
+]

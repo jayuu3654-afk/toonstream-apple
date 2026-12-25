@@ -1,0 +1,49 @@
+import { Play, Star } from "lucide-react";
+import { Link } from "react-router-dom";
+import type { MediaSummary } from "../lib/types";
+
+export function MediaCard({ item }: { item: MediaSummary }) {
+  const to = item.kind === "movie" ? `/movies/${item.slug}` : `/series/${item.slug}`;
+
+  return (
+    <Link to={to} className="group block focus:outline-none">
+      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[14px] border border-white/10 bg-surface-elevated transition-all duration-300 group-hover:scale-[1.03] group-hover:border-white/30 group-hover:shadow-2xl group-hover:shadow-black">
+        {item.poster ? (
+          <img
+            src={item.poster}
+            alt={item.meta.title}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-xs text-ink-muted">No Artwork</div>
+        )}
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+        {item.meta.rating > 0 ? (
+          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-apple-amber backdrop-blur-md">
+            <Star className="h-2.5 w-2.5 fill-current" />
+            {item.meta.rating.toFixed(1)}
+          </span>
+        ) : null}
+
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-black shadow-xl backdrop-blur-md">
+            <Play className="ml-0.5 h-5 w-5 fill-current" />
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-2.5 space-y-0.5 px-0.5">
+        <h3 className="line-clamp-1 text-sm font-medium text-ink transition group-hover:text-white">
+          {item.meta.title}
+        </h3>
+        <p className="text-xs text-ink-muted">
+          {item.kind === "movie" ? "Movie" : "Series"}
+          {item.meta.year ? ` · ${item.meta.year}` : ""}
+        </p>
+      </div>
+    </Link>
+  );
+}
