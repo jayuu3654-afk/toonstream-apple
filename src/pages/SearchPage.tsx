@@ -9,12 +9,16 @@ export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const [input, setInput] = useState(q);
+  const [tab, setTab] = useState<"all" | "series" | "movie">("all");
 
   const { data: results = [], isLoading } = useQuery({
     queryKey: ["smart-search", q],
     queryFn: () => fetchSmartSearch(q),
     enabled: q.trim().length >= 2,
   });
+
+  const seriesResults = results.filter((r) => r.kind === "series");
+  const movieResults = results.filter((r) => r.kind === "movie");
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-10 sm:px-8">
@@ -39,6 +43,32 @@ export function SearchPage() {
         </form>
       </div>
 
+      {results.length > 0 ? (
+        <div className="inline-flex rounded-full border border-white/10 bg-surface-elevated p-1">
+          <button
+            type="button"
+            onClick={() => setTab("all")}
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold ${tab === "all" ? "bg-ink text-black" : "text-ink-muted"}`}
+          >
+            All ({results.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("series")}
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold ${tab === "series" ? "bg-ink text-black" : "text-ink-muted"}`}
+          >
+            Series ({seriesResults.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("movie")}
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold ${tab === "movie" ? "bg-ink text-black" : "text-ink-muted"}`}
+          >
+            Movies ({movieResults.length})
+          </button>
+        </div>
+      ) : null}
+
       {q.trim().length < 2 ? (
         <p className="text-sm text-ink-muted">Type at least 2 characters to search series and movies.</p>
       ) : isLoading ? (
@@ -48,10 +78,28 @@ export function SearchPage() {
           ))}
         </div>
       ) : results.length > 0 ? (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {results.map((item) => (
-            <MediaCard key={`${item.kind}-${item.id}`} item={item} />
-          ))}
+        <div className="space-y-10">
+          {(tab === "all" || tab === "series") && seriesResults.length > 0 ? (
+            <section className="space-y-4">
+              <h2 className="text-xl font-bold text-ink">Series ({seriesResults.length})</h2>
+              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                {seriesResults.map((item) => (
+                  <MediaCard key={`series-${item.id}`} item={item} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {(tab === "all" || tab === "movie") && movieResults.length > 0 ? (
+            <section className="space-y-4">
+              <h2 className="text-xl font-bold text-ink">Movies ({movieResults.length})</h2>
+              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                {movieResults.map((item) => (
+                  <MediaCard key={`movie-${item.id}`} item={item} />
+                ))}
+              </div>
+            </section>
+          ) : null}
         </div>
       ) : (
         <p className="text-sm text-ink-muted">No titles found matching &ldquo;{q}&rdquo;.</p>

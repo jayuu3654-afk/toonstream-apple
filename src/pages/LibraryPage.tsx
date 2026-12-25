@@ -17,6 +17,7 @@ export function LibraryPage() {
   const [reqLang, setReqLang] = useState("Hindi");
   const [reqNote, setReqNote] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [libTab, setLibTab] = useState<"all" | "series" | "movie">("all");
 
   const { data: watchlist = [] } = useQuery({
     queryKey: ["watchlist", user?.id ?? "guest"],
@@ -83,16 +84,37 @@ export function LibraryPage() {
       {/* Continue Watching */}
       <ProfileSwitcher />
 
+      {/* Separate All / Series / Movies Library Filter */}
+      <div className="inline-flex rounded-full border border-white/10 bg-surface-elevated p-1">
+        {(["all", "series", "movie"] as const).map((t) => {
+          const wlCount = t === "all" ? watchlist.length : watchlist.filter((w) => w.kind === t).length;
+          return (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setLibTab(t)}
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                libTab === t ? "bg-ink text-black" : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              {t === "all" ? `All (${wlCount})` : t === "series" ? `Series (${wlCount})` : `Movies (${wlCount})`}
+            </button>
+          );
+        })}
+      </div>
+
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-lg font-semibold text-ink">
           <Clock className="h-4 w-4 text-apple-blue" />
           Continue Watching
         </div>
-        {continueList.length === 0 ? (
-          <p className="text-sm text-ink-muted">Nothing started yet.</p>
+        {continueList.filter((c) => libTab === "all" || c.kind === libTab).length === 0 ? (
+          <p className="text-sm text-ink-muted">Nothing started in this tab yet.</p>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
-            {continueList.map((c) => (
+            {continueList
+              .filter((c) => libTab === "all" || c.kind === libTab)
+              .map((c) => (
               <Link
                 key={`${c.kind}-${c.slug}`}
                 to={c.kind === "movie" ? `/movies/${c.slug}` : `/series/${c.slug}`}
@@ -117,13 +139,15 @@ export function LibraryPage() {
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-lg font-semibold text-ink">
           <Bookmark className="h-4 w-4 text-apple-green" />
-          Saved Watchlist ({watchlist.length})
+          Saved Watchlist ({watchlist.filter((w) => libTab === "all" || w.kind === libTab).length})
         </div>
-        {watchlist.length === 0 ? (
-          <p className="text-sm text-ink-muted">No saved titles yet.</p>
+        {watchlist.filter((w) => libTab === "all" || w.kind === libTab).length === 0 ? (
+          <p className="text-sm text-ink-muted">No saved titles in this tab yet.</p>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
-            {watchlist.map((w) => (
+            {watchlist
+              .filter((w) => libTab === "all" || w.kind === libTab)
+              .map((w) => (
               <Link
                 key={`${w.kind}-${w.slug}`}
                 to={w.kind === "movie" ? `/movies/${w.slug}` : `/series/${w.slug}`}

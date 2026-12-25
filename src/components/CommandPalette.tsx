@@ -114,32 +114,43 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           {loading ? (
             <p className="py-8 text-center text-xs text-ink-muted">Searching...</p>
           ) : results.length > 0 ? (
-            <div className="space-y-1">
-              {results.map((item) => (
-                <button
-                  key={`${item.kind}-${item.id}`}
-                  type="button"
-                  onClick={() => pick(item)}
-                  className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition hover:bg-white/10"
-                >
-                  <div className="h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-black">
-                    {item.poster ? <img src={item.poster} alt="" className="h-full w-full object-cover" /> : null}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-ink">{item.meta.title}</p>
-                    <p className="flex items-center gap-2 text-xs text-ink-muted">
-                      <span className="capitalize">{item.kind}</span>
-                      {item.meta.year ? <span>· {item.meta.year}</span> : null}
-                      {item.meta.rating > 0 ? (
-                        <span className="inline-flex items-center gap-0.5 text-apple-amber">
-                          <Star className="h-2.5 w-2.5 fill-current" />
-                          {item.meta.rating.toFixed(1)}
-                        </span>
-                      ) : null}
+            <div className="space-y-3">
+              {(["series", "movie"] as const).map((kind) => {
+                const group = results.filter((r) => r.kind === kind);
+                if (!group.length) return null;
+                return (
+                  <div key={kind} className="space-y-1">
+                    <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                      {kind === "series" ? `Series (${group.length})` : `Movies (${group.length})`}
                     </p>
+                    {group.map((item) => (
+                      <button
+                        key={`${item.kind}-${item.id}`}
+                        type="button"
+                        onClick={() => pick(item)}
+                        className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition hover:bg-white/10"
+                      >
+                        <div className="h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-black">
+                          {item.poster ? <img src={item.poster} alt="" className="h-full w-full object-cover" /> : null}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium text-ink">{item.meta.title}</p>
+                          <p className="flex items-center gap-2 text-xs text-ink-muted">
+                            <span className="capitalize">{item.kind}</span>
+                            {item.meta.year ? <span>· {item.meta.year}</span> : null}
+                            {item.meta.rating > 0 ? (
+                              <span className="inline-flex items-center gap-0.5 text-apple-amber">
+                                <Star className="h-2.5 w-2.5 fill-current" />
+                                {item.meta.rating.toFixed(1)}
+                              </span>
+                            ) : null}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
                   </div>
-                </button>
-              ))}
+                );
+              })}
             </div>
           ) : query.trim().length >= 2 ? (
             <p className="py-8 text-center text-xs text-ink-muted">No titles found for &ldquo;{query}&rdquo;.</p>
