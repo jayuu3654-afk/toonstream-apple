@@ -3,6 +3,7 @@ import { Bookmark, Clock, Send, Upload } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { ProfileSwitcher } from "../components/ProfileSwitcher";
 import { useAuth } from "../contexts/AuthContext";
 import { getContinueWatching, getWatchlist, submitRequest, uploadAvatar } from "../lib/supabase";
 import type { MediaKind } from "../lib/types";
@@ -80,6 +81,8 @@ export function LibraryPage() {
       </div>
 
       {/* Continue Watching */}
+      <ProfileSwitcher />
+
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-lg font-semibold text-ink">
           <Clock className="h-4 w-4 text-apple-blue" />

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Layers, MessageSquare, Play, Plus, Star, Video, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, LayoutGrid, Layers, List, MessageSquare, Play, Plus, Star, Video, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -28,6 +28,7 @@ export function DetailPage({ kind }: { kind: MediaKind }) {
   const [commentText, setCommentText] = useState("");
   const [authorName, setAuthorName] = useState("");
   const [trailerOpen, setTrailerOpen] = useState(false);
+  const [epView, setEpView] = useState<"list" | "grid">("list");
   const [watched, setWatched] = useState<string[]>([]);
 
   useEffect(() => {
@@ -233,7 +234,18 @@ export function DetailPage({ kind }: { kind: MediaKind }) {
               </div>
             </div>
 
-            <SourcePlayer slug={slug} kind={kind} title={playerTitle} sources={sources} userId={user?.id} />
+            <SourcePlayer
+              slug={slug}
+              kind={kind}
+              title={playerTitle}
+              sources={sources}
+              userId={user?.id}
+              onNextEpisode={
+                kind === "series" && epIdx < episodes.length - 1
+                  ? () => setEpIdx((i) => Math.min(episodes.length - 1, i + 1))
+                  : undefined
+              }
+            />
 
             {kind === "series" && episodes.length > 1 ? (
               <div className="flex items-center justify-between gap-3">
@@ -262,9 +274,29 @@ export function DetailPage({ kind }: { kind: MediaKind }) {
           {kind === "series" ? (
             <aside className="flex max-h-[640px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-elevated">
               <div className="space-y-3 border-b border-white/10 p-4">
-                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  <Layers className="h-4 w-4 text-apple-blue" />
-                  Episodes
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                    <Layers className="h-4 w-4 text-apple-blue" />
+                    Episodes
+                  </div>
+                  <div className="flex gap-1 rounded-lg bg-black/40 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setEpView("list")}
+                      aria-label="List view"
+                      className={`rounded p-1 ${epView === "list" ? "bg-white/15 text-ink" : "text-ink-muted"}`}
+                    >
+                      <List className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEpView("grid")}
+                      aria-label="Grid view"
+                      className={`rounded p-1 ${epView === "grid" ? "bg-white/15 text-ink" : "text-ink-muted"}`}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
                 <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
                   {(series?.seasons ?? []).map((s) => (
@@ -285,10 +317,37 @@ export function DetailPage({ kind }: { kind: MediaKind }) {
                 </div>
               </div>
 
-              <div className="flex-1 space-y-1.5 overflow-y-auto p-3">
+              <div className={epView === "grid" ? "grid flex-1 grid-cols-2 gap-2 overflow-y-auto p-3" : "flex-1 space-y-1.5 overflow-y-auto p-3"}>
                 {episodes.map((ep, i) => {
                   const selected = i === epIdx;
                   const isWatched = watched.includes(`S${ep.season}E${ep.episode}`);
+                  if (epView === "grid") {
+                    return (
+                      <button
+                        key={`${ep.season}-${ep.episode}`}
+                        type="button"
+                        onClick={() => setEpIdx(i)}
+                        className={`overflow-hidden rounded-xl border text-left transition ${
+                          selected ? "border-apple-blue bg-white/15" : "border-white/10 bg-black/30 hover:border-white/30"
+                        }`}
+                      >
+                        <div className="relative aspect-video w-full bg-black">
+                          {ep.image || item.backdrop ? (
+                            <img src={ep.image || item.backdrop || ""} alt="" loading="lazy" className="h-full w-full object-cover" />
+                          ) : null}
+                          <span className="absolute left-1.5 top-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-ink">
+                            E{ep.episode}
+                          </span>
+                          {isWatched ? (
+                            <span className="absolute right-1.5 top-1.5 rounded-full bg-apple-green p-0.5 text-black">
+                              <Check className="h-2.5 w-2.5" />
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="line-clamp-1 p-1.5 text-[11px] font-medium text-ink">{ep.title}</p>
+                      </button>
+                    );
+                  }
                   return (
                     <button
                       key={`${ep.season}-${ep.episode}`}

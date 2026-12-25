@@ -95,12 +95,30 @@ export function HomePage() {
     },
   }));
 
+  const recommended = useMemo(() => {
+    const exclude = new Set([...watchlist.map((w) => w.slug), ...continueList.map((c) => c.slug)]);
+    const pool = [...data.randomSeries, ...data.randomMovies, ...data.latestSeries];
+    const seen = new Set<string>();
+    return pool
+      .filter((x) => {
+        if (exclude.has(x.slug) || seen.has(x.slug)) return false;
+        seen.add(x.slug);
+        return true;
+      })
+      .sort((a, b) => b.meta.rating - a.meta.rating)
+      .slice(0, 12);
+  }, [data, watchlist, continueList]);
+
   return (
     <div className="space-y-12 pb-20">
       <HeroBanner items={data.featured} savedKeys={savedKeys} onToggleWatchlist={handleToggle} />
 
       {continueCards.length > 0 ? (
         <MediaRow title="Continue Watching" subtitle="Pick up right where you left off" items={continueCards} seeAllTo="/library" />
+      ) : null}
+
+      {recommended.length > 0 && (continueCards.length > 0 || watchlist.length > 0) ? (
+        <MediaRow title="Because You Watched" subtitle="Top-rated picks based on your library" items={recommended} seeAllTo="/browse" />
       ) : null}
 
       <MediaRow

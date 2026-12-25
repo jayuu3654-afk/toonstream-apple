@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Flag, MonitorPlay, Server, X } from "lucide-react";
+import { Download, ExternalLink, Flag, MonitorPlay, Server, ShieldCheck, ShieldOff, Timer, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import providersData from "../data/downloadproviders.json";
@@ -55,6 +55,7 @@ interface SourcePlayerProps {
   title: string;
   sources: StreamSource[];
   userId?: string | null;
+  onNextEpisode?: () => void;
 }
 
 function hostLabel(url: string, idx: number): string {
@@ -73,11 +74,40 @@ function displayServerName(src: StreamSource, idx: number): string {
   return hostLabel(src.url, idx).toUpperCase();
 }
 
-export function SourcePlayer({ slug, kind, title, sources, userId }: SourcePlayerProps) {
+export function SourcePlayer({ slug, kind, title, sources, userId, onNextEpisode }: SourcePlayerProps) {
   const [idx, setIdx] = useState(0);
   const [qualityFilter, setQualityFilter] = useState("ALL");
   const [reporting, setReporting] = useState(false);
   const [dlOpen, setDlOpen] = useState(false);
+  const [shieldOn, setShieldOn] = useState(true);
+  const [sleepMinutes, setSleepMinutes] = useState(0);
+  const [sleepLeftSec, setSleepLeftSec] = useState(0);
+
+  useEffect(() => {
+    if (sleepMinutes <= 0) {
+      setSleepLeftSec(0);
+      return;
+    }
+    setSleepLeftSec(sleepMinutes * 60);
+    const interval = setInterval(() => {
+      setSleepLeftSec((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          setSleepMinutes(0);
+          toast.info("Sleep timer finished — stopping playback.");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [sleepMinutes]);
+
+  function formatTimer(sec: number) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
 
   const qualities = useMemo(() => {
     const set = new Set<string>();
@@ -136,14 +166,29 @@ export function SourcePlayer({ slug, kind, title, sources, userId }: SourcePlaye
     <div className="space-y-4">
       <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl">
         <iframe
-          key={active.url}
+          key={`${active.url}-${shieldOn ? "shield" : "compat"}`}
           src={active.url}
           title={`${title} — ${displayServerName(active, idx)}`}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
+          {...(shieldOn
+            ? { sandbox: "allow-scripts allow-same-origin allow-forms allow-presentation" }
+            : {})}
           className="h-full w-full border-0"
         />
+        {shieldOn ? (
+          <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-medium text-apple-green backdrop-blur-md">
+            <ShieldCheck className="h-3 w-3" />
+            Redirect Shield ON
+          </span>
+        ) : null}
+        {sleepLeftSec > 0 ? (
+          <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-medium text-apple-amber backdrop-blur-md">
+            <Timer className="h-3 w-3" />
+            {formatTimer(sleepLeftSec)}
+          </span>
+        ) : null}
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-surface-elevated p-4">
@@ -153,6 +198,46 @@ export function SourcePlayer({ slug, kind, title, sources, userId }: SourcePlaye
             <span>Servers</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setShieldOn((v) => !v);
+                toast.info(
+                  !shieldOn
+                    ? "Redirect Shield ON (blocks popups & top redirects)"
+                    : "Compatibility Mode ON (use only if a server refuses to play)",
+                );
+              }}
+              title="Toggle anti-redirect sandbox shield"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                shieldOn
+                  ? "border-apple-green/40 bg-apple-green/15 text-apple-green"
+                  : "border-apple-amber/40 bg-apple-amber/15 text-apple-amber"
+              }`}
+            >
+              {shieldOn ? <ShieldCheck className="h-3 w-3" /> : <ShieldOff className="h-3 w-3" />}
+              {shieldOn ? "Shield ON" : "Compat Mode"}
+            </button>
+            <select
+              value={sleepMinutes}
+              onChange={(e) => setSleepMinutes(Number(e.target.value))}
+              aria-label="Sleep timer"
+              className="h-7 rounded-full border border-white/15 bg-black/40 px-2.5 text-[11px] font-medium text-ink focus:outline-none"
+            >
+              <option value={0}>Timer: Off</option>
+              <option value={15}>Sleep: 15m</option>
+              <option value={30}>Sleep: 30m</option>
+              <option value={60}>Sleep: 60m</option>
+            </select>
+            {onNextEpisode ? (
+              <button
+                type="button"
+                onClick={onNextEpisode}
+                className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-ink hover:bg-white/20"
+              >
+                Skip → Next
+              </button>
+            ) : null}
             {downloadLinks.length > 0 ? (
               <button
                 type="button"
