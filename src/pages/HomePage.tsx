@@ -37,6 +37,43 @@ export function HomePage() {
     [watchlist],
   );
 
+  const recommended = useMemo(() => {
+    if (!data) return [];
+    const exclude = new Set([...watchlist.map((w) => w.slug), ...continueList.map((c) => c.slug)]);
+    const pool = [...data.randomSeries, ...data.randomMovies, ...data.latestSeries];
+    const seen = new Set<string>();
+    return pool
+      .filter((x) => {
+        if (exclude.has(x.slug) || seen.has(x.slug)) return false;
+        seen.add(x.slug);
+        return true;
+      })
+      .sort((a, b) => b.meta.rating - a.meta.rating)
+      .slice(0, 12);
+  }, [data, watchlist, continueList]);
+
+  const heroItems = useMemo(() => {
+    if (!data) return [];
+    if (scope === "series") return data.latestSeries.filter((x) => x.backdrop).slice(0, 5);
+    if (scope === "movie") return data.latestMovies.filter((x) => x.backdrop).slice(0, 5);
+    return data.featured;
+  }, [data, scope]);
+
+  const topRatedSeries = useMemo(
+    () =>
+      data
+        ? [...data.latestSeries, ...data.randomSeries].sort((a, b) => b.meta.rating - a.meta.rating).slice(0, 12)
+        : [],
+    [data],
+  );
+  const topRatedMovies = useMemo(
+    () =>
+      data
+        ? [...data.latestMovies, ...data.randomMovies].sort((a, b) => b.meta.rating - a.meta.rating).slice(0, 12)
+        : [],
+    [data],
+  );
+
   async function handleToggle(item: MediaSummary) {
     const res = await toggleWatchlistItem(
       {
@@ -99,37 +136,8 @@ export function HomePage() {
     },
   }));
 
-  const recommended = useMemo(() => {
-    const exclude = new Set([...watchlist.map((w) => w.slug), ...continueList.map((c) => c.slug)]);
-    const pool = [...data.randomSeries, ...data.randomMovies, ...data.latestSeries];
-    const seen = new Set<string>();
-    return pool
-      .filter((x) => {
-        if (exclude.has(x.slug) || seen.has(x.slug)) return false;
-        seen.add(x.slug);
-        return true;
-      })
-      .sort((a, b) => b.meta.rating - a.meta.rating)
-      .slice(0, 12);
-  }, [data, watchlist, continueList]);
-
-  const heroItems = useMemo(() => {
-    if (scope === "series") return data.latestSeries.filter((x) => x.backdrop).slice(0, 5);
-    if (scope === "movie") return data.latestMovies.filter((x) => x.backdrop).slice(0, 5);
-    return data.featured;
-  }, [data, scope]);
-
   const showSeries = scope === "all" || scope === "series";
   const showMovies = scope === "all" || scope === "movie";
-
-  const topRatedSeries = useMemo(
-    () => [...data.latestSeries, ...data.randomSeries].sort((a, b) => b.meta.rating - a.meta.rating).slice(0, 12),
-    [data],
-  );
-  const topRatedMovies = useMemo(
-    () => [...data.latestMovies, ...data.randomMovies].sort((a, b) => b.meta.rating - a.meta.rating).slice(0, 12),
-    [data],
-  );
 
   return (
     <div className="space-y-12 pb-20">
