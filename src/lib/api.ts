@@ -64,14 +64,45 @@ function buildUrl(pathWithQuery: string): string {
   return `${CONFIGURED_BASE.replace(/\/+$/, "")}${normalized}`;
 }
 
+const jsonMemCache = new Map<string, { data: unknown; expiresAt: number }>();
+const jsonInFlight = new Map<string, Promise<unknown>>();
+
+function clientTtlFor(path: string): number {
+  if (path.includes("/random")) return 2 * 60_000;
+  if (/\/(series|movies)\/[^/?]+/.test(path)) return 10 * 60_000;
+  return 5 * 60_000;
+}
+
 async function fetchJson(pathWithQuery: string): Promise<unknown> {
-  const res = await fetch(buildUrl(pathWithQuery), {
-    headers: { Accept: "application/json" },
-  });
-  if (!res.ok) {
-    throw new Error(`ToonStream API error (${res.status})`);
+  const key = pathWithQuery.startsWith("/") ? pathWithQuery : `/${pathWithQuery}`;
+  const cached = jsonMemCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
   }
-  return res.json();
+
+  const pending = jsonInFlight.get(key);
+  if (pending) return pending;
+
+  const task = (async () => {
+    const res = await fetch(buildUrl(key), {
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) {
+      throw new Error(`ToonStream API error (${res.status})`);
+    }
+    const data = await res.json();
+    if (jsonMemCache.size > 250) {
+      const firstKey = jsonMemCache.keys().next().value;
+      if (firstKey) jsonMemCache.delete(firstKey);
+    }
+    jsonMemCache.set(key, { data, expiresAt: Date.now() + clientTtlFor(key) });
+    return data;
+  })().finally(() => {
+    jsonInFlight.delete(key);
+  });
+
+  jsonInFlight.set(key, task);
+  return task;
 }
 
 function isRec(v: unknown): v is Record<string, unknown> {
