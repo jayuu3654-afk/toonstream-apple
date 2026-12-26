@@ -66,6 +66,29 @@ function buildUrl(pathWithQuery: string): string {
 
 const jsonMemCache = new Map<string, { data: unknown; expiresAt: number }>();
 const jsonInFlight = new Map<string, Promise<unknown>>();
+const LS_CACHE_PREFIX = "ts_api_v1:";
+
+function readSessionCache(key: string): unknown | null {
+  try {
+    const raw = localStorage.getItem(LS_CACHE_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { data: unknown; expiresAt: number };
+    if (parsed.expiresAt > Date.now()) return parsed.data;
+    localStorage.removeItem(LS_CACHE_PREFIX + key);
+  } catch {
+    // ignore storage quota errors
+  }
+  return null;
+}
+
+function writeSessionCache(key: string, data: unknown, ttlMs: number): void {
+  if (!key.startsWith("/series?page=1") && !key.startsWith("/movies?page=1")) return;
+  try {
+    localStorage.setItem(LS_CACHE_PREFIX + key, JSON.stringify({ data, expiresAt: Date.now() + ttlMs }));
+  } catch {
+    // ignore quota errors
+  }
+}
 
 function clientTtlFor(path: string): number {
   if (path.includes("/random")) return 2 * 60_000;
@@ -78,6 +101,12 @@ async function fetchJson(pathWithQuery: string): Promise<unknown> {
   const cached = jsonMemCache.get(key);
   if (cached && cached.expiresAt > Date.now()) {
     return cached.data;
+  }
+
+  const diskCached = readSessionCache(key);
+  if (diskCached !== null) {
+    jsonMemCache.set(key, { data: diskCached, expiresAt: Date.now() + clientTtlFor(key) });
+    return diskCached;
   }
 
   const pending = jsonInFlight.get(key);
@@ -95,7 +124,9 @@ async function fetchJson(pathWithQuery: string): Promise<unknown> {
       const firstKey = jsonMemCache.keys().next().value;
       if (firstKey) jsonMemCache.delete(firstKey);
     }
-    jsonMemCache.set(key, { data, expiresAt: Date.now() + clientTtlFor(key) });
+    const ttl = clientTtlFor(key);
+    jsonMemCache.set(key, { data, expiresAt: Date.now() + ttl });
+    writeSessionCache(key, data, ttl);
     return data;
   })().finally(() => {
     jsonInFlight.delete(key);

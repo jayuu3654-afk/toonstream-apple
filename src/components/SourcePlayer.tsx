@@ -11,10 +11,12 @@ import {
   ShieldOff,
   Timer,
   X,
+  Zap,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import providersData from "../data/downloadproviders.json";
+import { getNetworkInfo, isDataSaverOn, preconnectUrl, setDataSaver } from "../lib/netBoost";
 import { submitReport } from "../lib/supabase";
 import type { MediaKind, StreamSource } from "../lib/types";
 
@@ -97,7 +99,21 @@ export function SourcePlayer({ slug, kind, title, sources, userId, onNextEpisode
   const [sleepLeftSec, setSleepLeftSec] = useState(0);
   const [serverMenuOpen, setServerMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [dataSaver, setDataSaverState] = useState(false);
+  const [netLabel, setNetLabel] = useState("Online");
   const controlsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setDataSaverState(isDataSaverOn());
+    setNetLabel(getNetworkInfo().label);
+  }, []);
+
+  useEffect(() => {
+    const first = sources[0];
+    if (first?.url) preconnectUrl(first.url);
+    const second = sources[1];
+    if (second?.url) preconnectUrl(second.url);
+  }, [sources]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -327,6 +343,42 @@ export function SourcePlayer({ slug, kind, title, sources, userId, onNextEpisode
 
             {moreMenuOpen ? (
               <div className="absolute right-0 bottom-full z-40 mb-2 w-64 space-y-1 rounded-2xl border border-white/15 bg-surface-elevated/95 p-2 shadow-2xl backdrop-blur-2xl sm:bottom-auto sm:top-full sm:mb-0 sm:mt-2">
+                {/* Data Saver / Fast Load Booster */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !dataSaver;
+                    setDataSaverState(next);
+                    setDataSaver(next);
+                    if (next) {
+                      const fastQ = qualities.find((q) => /480|360/.test(q)) ?? qualities.find((q) => /720/.test(q));
+                      if (fastQ) {
+                        setQualityFilter(fastQ);
+                        setIdx(0);
+                      }
+                    } else {
+                      setQualityFilter("ALL");
+                    }
+                    toast.info(next ? "Data Saver ON — auto-picking faster stream" : "Data Saver OFF — full HD mode");
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs text-ink transition hover:bg-white/10"
+                >
+                  <span className="flex items-center gap-2">
+                    <Zap className={`h-4 w-4 ${dataSaver ? "text-apple-amber" : "text-ink-muted"}`} />
+                    <span className="text-left">
+                      <span className="block">Fast Load Mode</span>
+                      <span className="block text-[10px] text-ink-muted">{netLabel}</span>
+                    </span>
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      dataSaver ? "bg-apple-amber/20 text-apple-amber" : "bg-white/10 text-ink-muted"
+                    }`}
+                  >
+                    {dataSaver ? "ON" : "OFF"}
+                  </span>
+                </button>
+
                 {/* Shield Toggle */}
                 <button
                   type="button"

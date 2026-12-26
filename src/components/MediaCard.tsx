@@ -1,18 +1,37 @@
 import { Play, Star } from "lucide-react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { fetchMovieDetail, fetchSeriesDetail } from "../lib/api";
 import type { MediaSummary } from "../lib/types";
 
 export function MediaCard({ item }: { item: MediaSummary }) {
   const to = item.kind === "movie" ? `/movies/${item.slug}` : `/series/${item.slug}`;
+  const prefetchedRef = useRef(false);
+
+  function handlePrefetch() {
+    if (prefetchedRef.current) return;
+    prefetchedRef.current = true;
+    if (item.kind === "movie") {
+      void fetchMovieDetail(item.slug).catch(() => {});
+    } else {
+      void fetchSeriesDetail(item.slug).catch(() => {});
+    }
+  }
 
   return (
-    <Link to={to} className="group block focus:outline-none">
+    <Link
+      to={to}
+      onMouseEnter={handlePrefetch}
+      onFocus={handlePrefetch}
+      className="group block focus:outline-none"
+    >
       <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[14px] border border-white/10 bg-surface-elevated transition-all duration-300 group-hover:scale-[1.03] group-hover:border-white/30 group-hover:shadow-2xl group-hover:shadow-black">
         {item.poster ? (
           <img
             src={item.poster}
             alt={item.meta.title}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
