@@ -1,6 +1,9 @@
 # ToonStream+ (Apple TV+ Style Anime & Cartoon Streaming)
 
-Full-stack **React 19 + TypeScript + Tailwind CSS v4 + Vite** streaming app with **Lovable Cloud / Supabase** backend (PostgreSQL + RLS + Auth + Storage + Deno Edge Function) and live catalog from `toonstream.us`.
+> **IMPORTANT FOR LIVE DEPLOYMENT (Bolt.new / Lovable / Vercel / Cloudflare / Netlify):**  
+> When deploying this project live, **do NOT use the local Vite `/aaip` dev proxy** (`vite.config.ts`). Switch API calls to a real server/edge proxy (`supabase/functions/toonstream-proxy` or a serverless proxy forwarding to `https://toonstream.us/aaip/*` with a browser `User-Agent` header). See **[DEPLOY.md](./DEPLOY.md)** for the exact checklist.
+
+Full-stack **React 19 + TypeScript + Tailwind CSS v4 + Vite** streaming app with **Firebase Auth/Firestore** + **Lovable Cloud / Supabase** support and live catalog from `toonstream.us`.
 
 ## Features
 
