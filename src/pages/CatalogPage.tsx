@@ -1,45 +1,83 @@
-import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Play, Search, Star } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { Loader2, Play, Search, Star } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { MediaCard } from "../components/MediaCard";
 import { fetchCatalog } from "../lib/api";
-import type { MediaKind } from "../lib/types";
+import type { MediaKind, MediaSummary } from "../lib/types";
 
 const GENRES = ["Action", "Adventure", "Animation", "Anime", "Comedy", "Drama", "Fantasy", "Sci-Fi & Fantasy"];
 const LANGUAGES = ["Hindi", "English", "Japanese", "Tamil", "Telugu"];
 
 export function CatalogPage({ kind }: { kind: MediaKind }) {
   const [params, setParams] = useSearchParams();
-  const page = Math.max(1, Number(params.get("page")) || 1);
   const q = params.get("q") ?? "";
   const genre = params.get("genre") ?? "";
   const [input, setInput] = useState(q);
   const [sort, setSort] = useState<"latest" | "rating" | "az">("latest");
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["catalog", kind, page, q, genre],
-    queryFn: () => fetchCatalog(kind, page, 24, q, genre),
-    staleTime: 60_000,
+  useEffect(() => {
+    setInput(q);
+  }, [q]);
+
+  const {
+    data,
+    isLoading,
+    isError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["catalog-infinite", kind, q, genre],
+    queryFn: ({ pageParam }) => fetchCatalog(kind, pageParam, 24, q, genre),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    staleTime: 5 * 60_000,
   });
 
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasNextPage || isFetchingNextPage) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          void fetchNextPage();
+        }
+      },
+      { rootMargin: "500px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const totalCount = data?.pages[0]?.total ?? 0;
+
   const sortedItems = useMemo(() => {
-    const list = [...(data?.items ?? [])];
+    const seen = new Set<string>();
+    const list: MediaSummary[] = [];
+    for (const page of data?.pages ?? []) {
+      for (const item of page.items) {
+        if (!seen.has(item.slug)) {
+          seen.add(item.slug);
+          list.push(item);
+        }
+      }
+    }
     if (sort === "rating") list.sort((a, b) => b.meta.rating - a.meta.rating);
     else if (sort === "az") list.sort((a, b) => a.meta.title.localeCompare(b.meta.title));
     return list;
-  }, [data?.items, sort]);
+  }, [data?.pages, sort]);
 
-  const featured = page === 1 && !q && !genre
+  const featured = !q && !genre
     ? sortedItems.find((x) => Boolean(x.backdrop)) ?? sortedItems[0] ?? null
     : null;
 
-  function update(next: { page?: number; q?: string; genre?: string }) {
+  function update(next: { q?: string; genre?: string }) {
     const sp = new URLSearchParams();
-    const p = next.page ?? 1;
     const nq = next.q !== undefined ? next.q : q;
     const ng = next.genre !== undefined ? next.genre : genre;
-    if (p > 1) sp.set("page", String(p));
     if (nq.trim()) sp.set("q", nq.trim());
     if (ng.trim()) sp.set("genre", ng.trim());
     setParams(sp);
@@ -93,7 +131,7 @@ export function CatalogPage({ kind }: { kind: MediaKind }) {
             {kind === "movie" ? "Movies" : "Series"}
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            {data ? `${data.total} titles` : "Loading..."}
+            {data ? `${totalCount} titles` : "Loading..."}
             {genre ? ` in ${genre}` : ""}
             {q ? ` matching "${q}"` : ""}
           </p>
@@ -103,7 +141,7 @@ export function CatalogPage({ kind }: { kind: MediaKind }) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              update({ page: 1, q: input });
+              update({ q: input });
             }}
             className="relative flex-1 md:w-64"
           >
@@ -133,7 +171,7 @@ export function CatalogPage({ kind }: { kind: MediaKind }) {
         <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
           <button
             type="button"
-            onClick={() => update({ page: 1, genre: "", q: "" })}
+            onClick={() => update({ genre: "", q: "" })}
             className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition ${
               !genre && !q ? "bg-ink text-black" : "border border-white/10 bg-white/[0.04] text-ink-muted hover:text-ink"
             }`}
@@ -146,7 +184,7 @@ export function CatalogPage({ kind }: { kind: MediaKind }) {
               <button
                 key={g}
                 type="button"
-                onClick={() => update({ page: 1, genre: active ? "" : g })}
+                onClick={() => update({ genre: active ? "" : g })}
                 className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition ${
                   active ? "bg-ink text-black" : "border border-white/10 bg-white/[0.04] text-ink-muted hover:text-ink"
                 }`}
@@ -168,7 +206,7 @@ export function CatalogPage({ kind }: { kind: MediaKind }) {
                 onClick={() => {
                   const next = active ? "" : lang;
                   setInput(next);
-                  update({ page: 1, q: next });
+                  update({ q: next });
                 }}
                 className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${
                   active
@@ -201,31 +239,26 @@ export function CatalogPage({ kind }: { kind: MediaKind }) {
             ))}
           </div>
 
-          {data && data.totalPages > 1 ? (
-            <div className="flex items-center justify-center gap-3 pt-4">
+          <div ref={sentinelRef} className="flex flex-col items-center justify-center gap-3 py-8">
+            {isFetchingNextPage ? (
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface-elevated px-4 py-2 text-xs text-ink-muted">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-apple-blue" />
+                Loading more {kind === "movie" ? "movies" : "series"}...
+              </div>
+            ) : hasNextPage ? (
               <button
                 type="button"
-                disabled={page <= 1}
-                onClick={() => update({ page: page - 1 })}
-                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-surface-elevated px-4 py-2 text-sm text-ink transition hover:bg-white/10 disabled:opacity-35"
+                onClick={() => void fetchNextPage()}
+                className="rounded-full border border-white/15 bg-surface-elevated px-5 py-2 text-xs font-medium text-ink transition hover:bg-white/10"
               >
-                <ChevronLeft className="h-4 w-4" />
-                Prev
+                Load more ({sortedItems.length} / {totalCount})
               </button>
-              <span className="text-sm text-ink-muted">
-                {page} / {data.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={page >= data.totalPages}
-                onClick={() => update({ page: page + 1 })}
-                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-surface-elevated px-4 py-2 text-sm text-ink transition hover:bg-white/10 disabled:opacity-35"
-              >
-                Next
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          ) : null}
+            ) : (
+              <p className="text-xs text-ink-muted">
+                Showing all {sortedItems.length} {kind === "movie" ? "movies" : "series"}
+              </p>
+            )}
+          </div>
         </>
       ) : (
         <div className="rounded-2xl border border-dashed border-white/15 bg-surface-elevated/60 p-14 text-center">

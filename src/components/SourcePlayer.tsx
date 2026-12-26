@@ -1,5 +1,18 @@
-import { Download, ExternalLink, Flag, MonitorPlay, Server, ShieldCheck, ShieldOff, Timer, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  Download,
+  ExternalLink,
+  Flag,
+  MonitorPlay,
+  MoreVertical,
+  Server,
+  ShieldCheck,
+  ShieldOff,
+  Timer,
+  X,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import providersData from "../data/downloadproviders.json";
 import { submitReport } from "../lib/supabase";
@@ -82,6 +95,20 @@ export function SourcePlayer({ slug, kind, title, sources, userId, onNextEpisode
   const [shieldOn, setShieldOn] = useState(true);
   const [sleepMinutes, setSleepMinutes] = useState(0);
   const [sleepLeftSec, setSleepLeftSec] = useState(0);
+  const [serverMenuOpen, setServerMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const controlsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (controlsRef.current && !controlsRef.current.contains(e.target as Node)) {
+        setServerMenuOpen(false);
+        setMoreMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
 
   useEffect(() => {
     if (sleepMinutes <= 0) {
@@ -191,129 +218,226 @@ export function SourcePlayer({ slug, kind, title, sources, userId, onNextEpisode
         ) : null}
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-surface-elevated p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <Server className="h-4 w-4 text-apple-blue" />
-            <span>Servers</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+      {/* Sleek Single-Row YouTube / Apple-style Control Bar */}
+      <div
+        ref={controlsRef}
+        className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-surface-elevated/90 px-3.5 py-2.5 backdrop-blur-xl"
+      >
+        {/* Left: Compact Server Dropdown + Audio Tag */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
             <button
               type="button"
               onClick={() => {
-                setShieldOn((v) => !v);
-                toast.info(
-                  !shieldOn
-                    ? "Redirect Shield ON (blocks popups & top redirects)"
-                    : "Compatibility Mode ON (use only if a server refuses to play)",
-                );
+                setServerMenuOpen((v) => !v);
+                setMoreMenuOpen(false);
               }}
-              title="Toggle anti-redirect sandbox shield"
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
-                shieldOn
-                  ? "border-apple-green/40 bg-apple-green/15 text-apple-green"
-                  : "border-apple-amber/40 bg-apple-amber/15 text-apple-amber"
-              }`}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-white/15"
             >
-              {shieldOn ? <ShieldCheck className="h-3 w-3" /> : <ShieldOff className="h-3 w-3" />}
-              {shieldOn ? "Shield ON" : "Compat Mode"}
+              <Server className="h-3.5 w-3.5 text-apple-blue" />
+              <span>
+                SERVER {idx + 1} · {displayServerName(active, idx)}
+              </span>
+              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-ink-muted">
+                {active.quality}
+              </span>
+              <ChevronDown className={`h-3.5 w-3.5 text-ink-muted transition ${serverMenuOpen ? "rotate-180" : ""}`} />
             </button>
-            <select
-              value={sleepMinutes}
-              onChange={(e) => setSleepMinutes(Number(e.target.value))}
-              aria-label="Sleep timer"
-              className="h-7 rounded-full border border-white/15 bg-black/40 px-2.5 text-[11px] font-medium text-ink focus:outline-none"
-            >
-              <option value={0}>Timer: Off</option>
-              <option value={15}>Sleep: 15m</option>
-              <option value={30}>Sleep: 30m</option>
-              <option value={60}>Sleep: 60m</option>
-            </select>
-            {onNextEpisode ? (
-              <button
-                type="button"
-                onClick={onNextEpisode}
-                className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-ink hover:bg-white/20"
-              >
-                Skip → Next
-              </button>
+
+            {serverMenuOpen ? (
+              <div className="absolute left-0 bottom-full z-40 mb-2 w-72 max-h-72 overflow-y-auto rounded-2xl border border-white/15 bg-surface-elevated/95 p-1.5 shadow-2xl backdrop-blur-2xl sm:bottom-auto sm:top-full sm:mb-0 sm:mt-2">
+                <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                  Select Server ({filteredSources.length})
+                </p>
+                {filteredSources.map((src, i) => {
+                  const selected = i === idx;
+                  return (
+                    <button
+                      key={`${src.url}-${i}`}
+                      type="button"
+                      onClick={() => {
+                        setIdx(i);
+                        setServerMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition ${
+                        selected ? "bg-ink text-black font-semibold" : "text-ink hover:bg-white/10"
+                      }`}
+                    >
+                      <span className="truncate">
+                        SERVER {i + 1} · {displayServerName(src, i)}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                            selected ? "bg-black/15 text-black/80" : "bg-white/10 text-ink-muted"
+                          }`}
+                        >
+                          {src.quality}
+                        </span>
+                        {selected ? <Check className="h-3.5 w-3.5" /> : null}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             ) : null}
-            {downloadLinks.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => setDlOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-apple-green/15 border border-apple-green/40 px-3 py-1 text-xs font-semibold text-apple-green transition hover:bg-apple-green/25"
-              >
-                <Download className="h-3 w-3" />
-                Download ({downloadLinks.length})
-              </button>
-            ) : null}
+          </div>
+
+          <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[11px] text-ink-muted">
+            {active.language}
+          </span>
+        </div>
+
+        {/* Right: Quick Actions + YouTube-style 3-dot Menu */}
+        <div className="flex items-center gap-2">
+          {onNextEpisode ? (
             <button
               type="button"
-              disabled={reporting}
-              onClick={() => void handleReport()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-ink-muted transition hover:border-apple-red/60 hover:text-apple-red"
+              onClick={onNextEpisode}
+              className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-white/20"
             >
-              <Flag className="h-3 w-3" />
-              {reporting ? "Sending..." : "Report"}
+              Next →
             </button>
-            <a
-              href={active.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-apple-blue hover:underline"
+          ) : null}
+
+          {downloadLinks.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setDlOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-apple-green/35 bg-apple-green/15 px-3 py-1.5 text-xs font-semibold text-apple-green transition hover:bg-apple-green/25"
             >
-              Open
-              <ExternalLink className="h-3 w-3" />
-            </a>
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Download</span>
+              <span>({downloadLinks.length})</span>
+            </button>
+          ) : null}
+
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="More player options"
+              onClick={() => {
+                setMoreMenuOpen((v) => !v);
+                setServerMenuOpen(false);
+              }}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-ink transition hover:bg-white/15"
+            >
+              <MoreVertical className="h-4 w-4" />
+            </button>
+
+            {moreMenuOpen ? (
+              <div className="absolute right-0 bottom-full z-40 mb-2 w-64 space-y-1 rounded-2xl border border-white/15 bg-surface-elevated/95 p-2 shadow-2xl backdrop-blur-2xl sm:bottom-auto sm:top-full sm:mb-0 sm:mt-2">
+                {/* Shield Toggle */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShieldOn((v) => !v);
+                    toast.info(
+                      !shieldOn
+                        ? "Redirect Shield ON (blocks popups & redirects)"
+                        : "Compatibility Mode ON (use if server won't play)",
+                    );
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs text-ink transition hover:bg-white/10"
+                >
+                  <span className="flex items-center gap-2">
+                    {shieldOn ? (
+                      <ShieldCheck className="h-4 w-4 text-apple-green" />
+                    ) : (
+                      <ShieldOff className="h-4 w-4 text-apple-amber" />
+                    )}
+                    Redirect Shield
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      shieldOn ? "bg-apple-green/20 text-apple-green" : "bg-apple-amber/20 text-apple-amber"
+                    }`}
+                  >
+                    {shieldOn ? "ON" : "Compat"}
+                  </span>
+                </button>
+
+                {/* Quality Filter */}
+                {qualities.length > 2 ? (
+                  <div className="border-t border-white/10 px-3 py-2">
+                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                      Quality Filter
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {qualities.map((q) => (
+                        <button
+                          key={q}
+                          type="button"
+                          onClick={() => {
+                            setQualityFilter(q);
+                            setIdx(0);
+                          }}
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
+                            qualityFilter === q
+                              ? "bg-apple-blue text-white"
+                              : "bg-white/[0.08] text-ink-muted hover:text-ink"
+                          }`}
+                        >
+                          {q === "ALL" ? "All" : q}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* Sleep Timer */}
+                <div className="border-t border-white/10 px-3 py-2">
+                  <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <Timer className="h-3 w-3" />
+                    Sleep Timer
+                  </p>
+                  <div className="flex gap-1">
+                    {[0, 15, 30, 60].map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setSleepMinutes(m)}
+                        className={`flex-1 rounded-full py-1 text-[11px] font-medium transition ${
+                          sleepMinutes === m
+                            ? "bg-ink text-black"
+                            : "bg-white/[0.08] text-ink-muted hover:text-ink"
+                        }`}
+                      >
+                        {m === 0 ? "Off" : `${m}m`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Report & External */}
+                <div className="border-t border-white/10 pt-1">
+                  <button
+                    type="button"
+                    disabled={reporting}
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      void handleReport();
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs text-ink transition hover:bg-apple-red/15 hover:text-apple-red"
+                  >
+                    <Flag className="h-3.5 w-3.5" />
+                    {reporting ? "Sending report..." : "Report broken server"}
+                  </button>
+                  <a
+                    href={active.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMoreMenuOpen(false)}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs text-apple-blue transition hover:bg-white/10"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Open in new tab
+                  </a>
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
-
-        {qualities.length > 2 ? (
-          <div className="mb-3 flex flex-wrap items-center gap-1.5">
-            {qualities.map((q) => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => {
-                  setQualityFilter(q);
-                  setIdx(0);
-                }}
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
-                  qualityFilter === q ? "bg-apple-blue text-white" : "bg-white/[0.06] text-ink-muted hover:text-ink"
-                }`}
-              >
-                {q === "ALL" ? "All Quality" : q}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        <div className="flex flex-wrap gap-2">
-          {filteredSources.map((src, i) => {
-            const selected = i === idx;
-            return (
-              <button
-                key={`${src.url}-${i}`}
-                type="button"
-                onClick={() => setIdx(i)}
-                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                  selected
-                    ? "bg-ink text-black"
-                    : "border border-white/10 bg-white/[0.05] text-ink hover:bg-white/15"
-                }`}
-              >
-                <span>
-                  SERVER {i + 1} · {displayServerName(src, i)}
-                </span>
-                <span className={selected ? "text-black/70" : "text-ink-muted"}>{src.quality}</span>
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2.5 text-xs text-ink-muted">
-          Audio: <span className="text-ink">{active.language}</span>
-        </p>
       </div>
 
       {/* Download Hub Modal */}

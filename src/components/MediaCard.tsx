@@ -21,6 +21,16 @@ export function MediaCard({ item }: { item: MediaSummary }) {
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
+        <span
+          className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide backdrop-blur-md ${
+            item.kind === "movie"
+              ? "bg-apple-blue/80 text-white"
+              : "bg-black/70 text-ink border border-white/15"
+          }`}
+        >
+          {item.kind === "movie" ? "Movie" : "Series"}
+        </span>
+
         {item.meta.rating > 0 ? (
           <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-apple-amber backdrop-blur-md">
             <Star className="h-2.5 w-2.5 fill-current" />

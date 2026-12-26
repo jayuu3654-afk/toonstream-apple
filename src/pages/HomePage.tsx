@@ -1,11 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { HeroBanner } from "../components/HeroBanner";
+import { MediaCard } from "../components/MediaCard";
 import { MediaRow } from "../components/MediaRow";
 import { useAuth } from "../contexts/AuthContext";
-import { fetchHomeFeed } from "../lib/api";
+import { fetchFullIndex, fetchHomeFeed } from "../lib/api";
 import { getContinueWatching, getWatchlist, toggleWatchlistItem } from "../lib/supabase";
 import type { MediaSummary } from "../lib/types";
 
@@ -15,11 +17,27 @@ export function HomePage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [scope, setScope] = useState<"all" | "series" | "movie">("all");
+  const [visibleCount, setVisibleCount] = useState(24);
+  const feedSentinelRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["home-feed"],
     queryFn: fetchHomeFeed,
     staleTime: 60_000,
+  });
+
+  const { data: allSeries = [] } = useQuery({
+    queryKey: ["full-index", "series"],
+    queryFn: () => fetchFullIndex("series"),
+    staleTime: 10 * 60_000,
+    enabled: Boolean(data),
+  });
+
+  const { data: allMovies = [] } = useQuery({
+    queryKey: ["full-index", "movie"],
+    queryFn: () => fetchFullIndex("movie"),
+    staleTime: 10 * 60_000,
+    enabled: Boolean(data),
   });
 
   const { data: watchlist = [] } = useQuery({
@@ -73,6 +91,39 @@ export function HomePage() {
         : [],
     [data],
   );
+
+  const explorePool = useMemo(() => {
+    const s = scope === "movie" ? [] : allSeries;
+    const m = scope === "series" ? [] : allMovies;
+    const mixed: MediaSummary[] = [];
+    const maxLen = Math.max(s.length, m.length);
+    for (let i = 0; i < maxLen; i++) {
+      const si = s[i];
+      const mi = m[i];
+      if (si) mixed.push(si);
+      if (mi) mixed.push(mi);
+    }
+    return mixed;
+  }, [allSeries, allMovies, scope]);
+
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [scope]);
+
+  useEffect(() => {
+    const el = feedSentinelRef.current;
+    if (!el || visibleCount >= explorePool.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => Math.min(explorePool.length, prev + 24));
+        }
+      },
+      { rootMargin: "600px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [explorePool.length, visibleCount]);
 
   async function handleToggle(item: MediaSummary) {
     const res = await toggleWatchlistItem(
@@ -215,6 +266,47 @@ export function HomePage() {
           <MediaRow title="Top Rated Movies" items={topRatedMovies} seeAllTo="/movies" />
           <MediaRow title="Discover Movies" items={data.randomMovies} />
         </>
+      ) : null}
+
+      {/* Endless YouTube-style Explore Feed (Mixed Anime Series & Movies) */}
+      {explorePool.length > 0 ? (
+        <section className="mx-auto max-w-[1440px] space-y-6 px-4 pt-4 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-2 border-t border-white/10 pt-8">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-ink">
+                {scope === "series"
+                  ? "All Series"
+                  : scope === "movie"
+                    ? "All Movies"
+                    : "Explore All Anime & Movies"}
+              </h2>
+              <p className="mt-1 text-xs text-ink-muted">
+                Showing {Math.min(visibleCount, explorePool.length)} of {explorePool.length} titles · Scroll to load more
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {explorePool.slice(0, visibleCount).map((item) => (
+              <MediaCard key={`exp-${item.kind}-${item.slug}`} item={item} />
+            ))}
+          </div>
+
+          <div ref={feedSentinelRef} className="flex justify-center py-6">
+            {visibleCount < explorePool.length ? (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => Math.min(explorePool.length, prev + 24))}
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-surface-elevated px-5 py-2 text-xs font-medium text-ink transition hover:bg-white/10"
+              >
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-apple-blue" />
+                Load more ({Math.min(visibleCount, explorePool.length)} / {explorePool.length})
+              </button>
+            ) : (
+              <p className="text-xs text-ink-muted">You&apos;ve reached the end of the catalog</p>
+            )}
+          </div>
+        </section>
       ) : null}
     </div>
   );
