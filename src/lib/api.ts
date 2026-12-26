@@ -276,6 +276,68 @@ export async function fetchHomeFeed() {
   };
 }
 
+const fullIndexCache = new Map<MediaKind, { items: MediaSummary[]; expiresAt: number }>();
+const fullIndexInFlight = new Map<MediaKind, Promise<MediaSummary[]>>();
+
+export async function fetchFullIndex(kind: MediaKind): Promise<MediaSummary[]> {
+  const cached = fullIndexCache.get(kind);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.items;
+  }
+
+  const pending = fullIndexInFlight.get(kind);
+  if (pending) return pending;
+
+  const task = (async () => {
+    const endpoint = kind === "movie" ? "/movies" : "/series";
+    // /aaip/movies accepts limit=1000 (1 call), /aaip/series caps at 50 (parallel remaining pages)
+    const firstLimit = kind === "movie" ? 1000 : 50;
+    const first = await fetchJson(`${endpoint}?page=1&limit=${firstLimit}`);
+    const seen = new Set<string>();
+    const all: MediaSummary[] = [];
+
+    const addBatch = (raw: unknown) => {
+      if (!isRec(raw) || !Array.isArray(raw.data)) return;
+      for (const rawItem of raw.data) {
+        const item = normSummary(rawItem, kind);
+        if (item && !seen.has(item.slug)) {
+          seen.add(item.slug);
+          all.push(item);
+        }
+      }
+    };
+
+    addBatch(first);
+
+    const totalPages =
+      isRec(first) && typeof first.totalPages === "number"
+        ? first.totalPages
+        : isRec(first) && typeof first.total === "number"
+          ? Math.max(1, Math.ceil(first.total / (all.length || firstLimit)))
+          : 1;
+
+    if (totalPages > 1) {
+      const pageNums = Array.from({ length: totalPages - 1 }, (_, i) => i + 2);
+      const rest = await Promise.allSettled(
+        pageNums.map((p) => fetchJson(`${endpoint}?page=${p}&limit=${firstLimit}`)),
+      );
+      for (const res of rest) {
+        if (res.status === "fulfilled") addBatch(res.value);
+      }
+    }
+
+    if (all.length > 0) {
+      fullIndexCache.set(kind, { items: all, expiresAt: Date.now() + 10 * 60_000 });
+    }
+    return all;
+  })().finally(() => {
+    fullIndexInFlight.delete(kind);
+  });
+
+  fullIndexInFlight.set(kind, task);
+  return task;
+}
+
 export async function fetchCatalog(
   kind: MediaKind,
   page: number,
@@ -297,31 +359,25 @@ export async function fetchCatalog(
     return { page, limit, total, totalPages, items };
   }
 
-  const batch = await Promise.allSettled([1, 2, 3, 4].map((p) => fetchJson(`${endpoint}?page=${p}&limit=48`)));
-  const seen = new Set<string>();
-  const all: MediaSummary[] = [];
-  for (const res of batch) {
-    if (res.status !== "fulfilled" || !isRec(res.value) || !Array.isArray(res.value.data)) continue;
-    for (const rawItem of res.value.data) {
-      const item = normSummary(rawItem, kind);
-      if (item && !seen.has(item.slug)) {
-        seen.add(item.slug);
-        all.push(item);
-      }
-    }
-  }
-
+  const all = await fetchFullIndex(kind);
   const nq = q.trim().toLowerCase();
   const ng = genre.trim().toLowerCase();
+  const tokens = nq.split(/\s+/).filter(Boolean);
+
   const filtered = all.filter((item) => {
     if (ng && !item.meta.genres.some((g) => g.toLowerCase() === ng)) return false;
-    if (nq) {
-      return (
-        item.meta.title.toLowerCase().includes(nq) ||
-        item.meta.genres.some((g) => g.toLowerCase().includes(nq)) ||
-        item.meta.languages.toLowerCase().includes(nq) ||
-        item.meta.tags.some((t) => t.toLowerCase().includes(nq))
-      );
+    if (tokens.length > 0) {
+      const hay = [
+        item.meta.title,
+        item.meta.original_name ?? "",
+        item.slug.replace(/-/g, " "),
+        item.meta.genres.join(" "),
+        item.meta.languages,
+        item.meta.tags.join(" "),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return tokens.every((t) => hay.includes(t));
     }
     return true;
   });
@@ -358,12 +414,41 @@ export async function fetchRelated(kind: MediaKind, slug: string): Promise<Media
   }
 }
 
+function scoreMatch(item: MediaSummary, q: string, tokens: string[]): number {
+  const title = item.meta.title.toLowerCase();
+  const orig = (item.meta.original_name ?? "").toLowerCase();
+  const slug = item.slug.replace(/-/g, " ").toLowerCase();
+  const extra = `${item.meta.genres.join(" ")} ${item.meta.languages} ${item.meta.tags.join(" ")}`.toLowerCase();
+  const full = `${title} ${orig} ${slug} ${extra}`;
+
+  if (!tokens.every((t) => full.includes(t))) return 0;
+
+  let score = 10;
+  if (title === q || orig === q) score += 200;
+  else if (title.startsWith(q) || orig.startsWith(q)) score += 120;
+  else if (title.includes(q)) score += 80;
+  else if (slug.includes(q)) score += 50;
+  if (item.meta.rating > 0) score += item.meta.rating;
+  return score;
+}
+
 export async function fetchSmartSearch(q: string): Promise<MediaSummary[]> {
-  const trimmed = q.trim();
+  const trimmed = q.trim().toLowerCase();
   if (trimmed.length < 2) return [];
-  const [sRes, mRes] = await Promise.all([
-    fetchCatalog("series", 1, 8, trimmed),
-    fetchCatalog("movie", 1, 8, trimmed),
+  const tokens = trimmed.split(/\s+/).filter(Boolean);
+
+  const [allSeries, allMovies] = await Promise.all([
+    fetchFullIndex("series").catch(() => [] as MediaSummary[]),
+    fetchFullIndex("movie").catch(() => [] as MediaSummary[]),
   ]);
-  return [...sRes.items, ...mRes.items].slice(0, 14);
+
+  const rank = (list: MediaSummary[]) =>
+    list
+      .map((item) => ({ item, score: scoreMatch(item, trimmed, tokens) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 24)
+      .map((x) => x.item);
+
+  return [...rank(allSeries), ...rank(allMovies)];
 }

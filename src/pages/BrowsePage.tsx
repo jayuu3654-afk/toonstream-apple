@@ -3,7 +3,7 @@ import { SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { MediaCard } from "../components/MediaCard";
 import genresData from "../data/genres.json";
-import { fetchCatalog } from "../lib/api";
+import { fetchFullIndex } from "../lib/api";
 import type { MediaKind } from "../lib/types";
 
 const LETTERS = ["ALL", "0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
@@ -15,14 +15,17 @@ export function BrowsePage() {
   const [letter, setLetter] = useState("ALL");
   const [sort, setSort] = useState<"latest" | "rating" | "az">("latest");
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["browse", kind, genre],
-    queryFn: () => fetchCatalog(kind, 1, 48, "", genre),
-    staleTime: 60_000,
+  const { data: allItems = [], isLoading } = useQuery({
+    queryKey: ["full-index", kind],
+    queryFn: () => fetchFullIndex(kind),
+    staleTime: 10 * 60_000,
   });
 
   const filtered = useMemo(() => {
-    const base = [...(data?.items ?? [])];
+    const ng = genre.trim().toLowerCase();
+    const base = ng
+      ? allItems.filter((x) => x.meta.genres.some((g) => g.toLowerCase() === ng))
+      : [...allItems];
     const byLetter =
       letter === "ALL"
         ? base
@@ -33,7 +36,7 @@ export function BrowsePage() {
     if (sort === "rating") byLetter.sort((a, b) => b.meta.rating - a.meta.rating);
     else if (sort === "az") byLetter.sort((a, b) => a.meta.title.localeCompare(b.meta.title));
     return byLetter;
-  }, [data?.items, letter, sort]);
+  }, [allItems, genre, letter, sort]);
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-10 sm:px-8">
