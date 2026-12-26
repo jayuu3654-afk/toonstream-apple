@@ -1,4 +1,18 @@
 import { createClient } from "@supabase/supabase-js";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  limit as fbLimit,
+  orderBy,
+  query,
+  setDoc,
+  where,
+} from "firebase/firestore";
+import { firebaseAuth, firestoreDb } from "./firebase";
 import type { CommentEntry, ContinueEntry, MediaKind, WatchlistEntry } from "./types";
 
 const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
@@ -29,8 +43,28 @@ function writeLS(key: string, value: unknown) {
   }
 }
 
-// ---- Watchlist (Supabase Postgres if configured, else localStorage) ----
+function fbActive(userId?: string | null): userId is string {
+  return Boolean(userId && firebaseAuth.currentUser && firebaseAuth.currentUser.uid === userId);
+}
+
+function itemDocId(kind: MediaKind, slug: string): string {
+  return `${kind}_${slug}`.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 140);
+}
+
+// ---- Watchlist (Firebase Firestore -> Supabase Postgres -> localStorage) ----
 export async function getWatchlist(userId?: string | null): Promise<WatchlistEntry[]> {
+  if (fbActive(userId)) {
+    try {
+      const q = query(
+        collection(firestoreDb, "users", userId, "watchlist"),
+        orderBy("created_at", "desc"),
+      );
+      const snap = await getDocs(q);
+      return snap.docs.map((d) => d.data() as WatchlistEntry);
+    } catch {
+      // fall through to local cache
+    }
+  }
   if (supabase && userId) {
     const { data, error } = await supabase
       .from("watchlist")
@@ -48,6 +82,21 @@ export async function toggleWatchlistItem(
 ): Promise<{ saved: boolean; items: WatchlistEntry[] }> {
   const current = await getWatchlist(userId);
   const exists = current.some((x) => x.slug === item.slug && x.kind === item.kind);
+  const now = new Date().toISOString();
+
+  if (fbActive(userId)) {
+    try {
+      const ref = doc(firestoreDb, "users", userId, "watchlist", itemDocId(item.kind, item.slug));
+      if (exists) {
+        await deleteDoc(ref);
+      } else {
+        await setDoc(ref, { ...item, created_at: now });
+      }
+      return { saved: !exists, items: await getWatchlist(userId) };
+    } catch {
+      // fallback below
+    }
+  }
 
   if (supabase && userId) {
     if (exists) {
@@ -60,13 +109,26 @@ export async function toggleWatchlistItem(
 
   const next = exists
     ? current.filter((x) => !(x.slug === item.slug && x.kind === item.kind))
-    : [{ ...item, created_at: new Date().toISOString() }, ...current];
+    : [{ ...item, created_at: now }, ...current];
   writeLS(LS_WATCHLIST, next.slice(0, 100));
   return { saved: !exists, items: next };
 }
 
 // ---- Continue Watching ----
 export async function getContinueWatching(userId?: string | null): Promise<ContinueEntry[]> {
+  if (fbActive(userId)) {
+    try {
+      const q = query(
+        collection(firestoreDb, "users", userId, "continue_watching"),
+        orderBy("updated_at", "desc"),
+        fbLimit(20),
+      );
+      const snap = await getDocs(q);
+      return snap.docs.map((d) => d.data() as ContinueEntry);
+    } catch {
+      // fallback below
+    }
+  }
   if (supabase && userId) {
     const { data, error } = await supabase
       .from("continue_watching")
@@ -84,6 +146,15 @@ export async function saveContinueWatching(
   userId?: string | null,
 ) {
   const now = new Date().toISOString();
+  if (fbActive(userId)) {
+    try {
+      const ref = doc(firestoreDb, "users", userId, "continue_watching", itemDocId(entry.kind, entry.slug));
+      await setDoc(ref, { ...entry, updated_at: now }, { merge: true });
+      return;
+    } catch {
+      // fallback below
+    }
+  }
   if (supabase && userId) {
     await supabase.from("continue_watching").upsert(
       { user_id: userId, ...entry, updated_at: now },
@@ -100,6 +171,21 @@ export async function saveContinueWatching(
 
 // ---- Comments ----
 export async function getComments(slug: string, kind: MediaKind): Promise<CommentEntry[]> {
+  try {
+    const q = query(
+      collection(firestoreDb, "comments"),
+      where("slug", "==", slug),
+      where("kind", "==", kind),
+      orderBy("created_at", "desc"),
+      fbLimit(50),
+    );
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<CommentEntry, "id">) }));
+    }
+  } catch {
+    // fallback if index or rules not deployed yet
+  }
   if (supabase) {
     const { data, error } = await supabase
       .from("comments")
@@ -117,6 +203,19 @@ export async function addComment(
   payload: { slug: string; kind: MediaKind; author_name: string; body: string },
   userId?: string | null,
 ): Promise<CommentEntry> {
+  const now = new Date().toISOString();
+  if (fbActive(userId)) {
+    try {
+      const ref = await addDoc(collection(firestoreDb, "comments"), {
+        user_id: userId,
+        ...payload,
+        created_at: now,
+      });
+      return { id: ref.id, user_id: userId, ...payload, created_at: now };
+    } catch {
+      // fallback below
+    }
+  }
   if (supabase && userId) {
     const { data, error } = await supabase
       .from("comments")
@@ -128,7 +227,7 @@ export async function addComment(
   const entry: CommentEntry = {
     id: crypto.randomUUID(),
     ...payload,
-    created_at: new Date().toISOString(),
+    created_at: now,
   };
   const all = readLS<CommentEntry[]>(LS_COMMENTS, []);
   writeLS(LS_COMMENTS, [entry, ...all].slice(0, 200));
@@ -137,6 +236,15 @@ export async function addComment(
 
 // ---- Ratings ----
 export async function getUserRating(slug: string, kind: MediaKind, userId?: string | null): Promise<number> {
+  if (fbActive(userId)) {
+    try {
+      const ref = doc(firestoreDb, "users", userId, "ratings", itemDocId(kind, slug));
+      const snap = await getDoc(ref);
+      if (snap.exists()) return Number(snap.data().score) || 0;
+    } catch {
+      // fallback below
+    }
+  }
   if (supabase && userId) {
     const { data } = await supabase
       .from("ratings")
@@ -155,10 +263,20 @@ export async function setUserRating(
   score: number,
   userId?: string | null,
 ) {
+  const now = new Date().toISOString();
+  if (fbActive(userId)) {
+    try {
+      const ref = doc(firestoreDb, "users", userId, "ratings", itemDocId(kind, slug));
+      await setDoc(ref, { slug, kind, score, updated_at: now }, { merge: true });
+      return;
+    } catch {
+      // fallback below
+    }
+  }
   if (supabase && userId) {
     await supabase
       .from("ratings")
-      .upsert({ user_id: userId, slug, kind, score, updated_at: new Date().toISOString() }, { onConflict: "user_id,slug,kind" });
+      .upsert({ user_id: userId, slug, kind, score, updated_at: now }, { onConflict: "user_id,slug,kind" });
     return;
   }
   const map = readLS<Record<string, number>>(LS_RATINGS, {});
@@ -171,6 +289,19 @@ export async function submitReport(
   payload: { slug: string; kind: MediaKind; title: string; server_label: string; reason: string },
   userId?: string | null,
 ): Promise<{ mode: "cloud" | "local" }> {
+  if (fbActive(userId)) {
+    try {
+      await addDoc(collection(firestoreDb, "dead_reports"), {
+        user_id: userId,
+        ...payload,
+        status: "open",
+        created_at: new Date().toISOString(),
+      });
+      return { mode: "cloud" };
+    } catch {
+      // fallback below
+    }
+  }
   if (supabase && userId) {
     const { error } = await supabase.from("dead_reports").insert({ user_id: userId, ...payload });
     if (!error) return { mode: "cloud" };
@@ -182,6 +313,19 @@ export async function submitRequest(
   payload: { title: string; kind: MediaKind; language: string; note: string },
   userId?: string | null,
 ): Promise<{ mode: "cloud" | "local" }> {
+  if (fbActive(userId)) {
+    try {
+      await addDoc(collection(firestoreDb, "content_requests"), {
+        user_id: userId,
+        ...payload,
+        status: "pending",
+        created_at: new Date().toISOString(),
+      });
+      return { mode: "cloud" };
+    } catch {
+      // fallback below
+    }
+  }
   if (supabase && userId) {
     const { error } = await supabase.from("content_requests").insert({ user_id: userId, ...payload });
     if (!error) return { mode: "cloud" };
