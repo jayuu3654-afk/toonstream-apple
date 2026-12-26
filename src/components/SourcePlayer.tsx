@@ -7,8 +7,6 @@ import {
   MonitorPlay,
   MoreVertical,
   Server,
-  ShieldCheck,
-  ShieldOff,
   Timer,
   X,
   Zap,
@@ -94,7 +92,6 @@ export function SourcePlayer({ slug, kind, title, sources, userId, onNextEpisode
   const [qualityFilter, setQualityFilter] = useState("ALL");
   const [reporting, setReporting] = useState(false);
   const [dlOpen, setDlOpen] = useState(false);
-  const [shieldOn, setShieldOn] = useState(true);
   const [sleepMinutes, setSleepMinutes] = useState(0);
   const [sleepLeftSec, setSleepLeftSec] = useState(0);
   const [serverMenuOpen, setServerMenuOpen] = useState(false);
@@ -209,23 +206,14 @@ export function SourcePlayer({ slug, kind, title, sources, userId, onNextEpisode
     <div className="space-y-4">
       <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl">
         <iframe
-          key={`${active.url}-${shieldOn ? "shield" : "compat"}`}
+          key={active.url}
           src={active.url}
           title={`${title} — ${displayServerName(active, idx)}`}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
-          {...(shieldOn
-            ? { sandbox: "allow-scripts allow-same-origin allow-forms allow-presentation" }
-            : {})}
           className="h-full w-full border-0"
         />
-        {shieldOn ? (
-          <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-medium text-apple-green backdrop-blur-md">
-            <ShieldCheck className="h-3 w-3" />
-            Redirect Shield ON
-          </span>
-        ) : null}
         {sleepLeftSec > 0 ? (
           <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-medium text-apple-amber backdrop-blur-md">
             <Timer className="h-3 w-3" />
@@ -376,36 +364,6 @@ export function SourcePlayer({ slug, kind, title, sources, userId, onNextEpisode
                     }`}
                   >
                     {dataSaver ? "ON" : "OFF"}
-                  </span>
-                </button>
-
-                {/* Shield Toggle */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShieldOn((v) => !v);
-                    toast.info(
-                      !shieldOn
-                        ? "Redirect Shield ON (blocks popups & redirects)"
-                        : "Compatibility Mode ON (use if server won't play)",
-                    );
-                  }}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs text-ink transition hover:bg-white/10"
-                >
-                  <span className="flex items-center gap-2">
-                    {shieldOn ? (
-                      <ShieldCheck className="h-4 w-4 text-apple-green" />
-                    ) : (
-                      <ShieldOff className="h-4 w-4 text-apple-amber" />
-                    )}
-                    Redirect Shield
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      shieldOn ? "bg-apple-green/20 text-apple-green" : "bg-apple-amber/20 text-apple-amber"
-                    }`}
-                  >
-                    {shieldOn ? "ON" : "Compat"}
                   </span>
                 </button>
 

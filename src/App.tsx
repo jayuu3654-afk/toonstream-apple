@@ -84,7 +84,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <div className="flex min-h-screen flex-col bg-black text-ink">
             <Navbar onOpenAuth={() => setAuthOpen(true)} onOpenSearch={() => setPaletteOpen(true)} />
             <main className="flex-1">

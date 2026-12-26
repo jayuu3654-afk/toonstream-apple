@@ -19,3 +19,9 @@ npm run dev
 ```
 
 For Lovable Cloud / Supabase sync, copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then apply `supabase/migrations/001_init.sql`.
+
+For production hosting, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the host's build environment and deploy `supabase/functions/toonstream-proxy` to that Supabase project. Catalog requests then use the Edge Function automatically; the `/aaip` Vite proxy is development-only. If the app is deployed without Supabase credentials, configure `VITE_TOONSTREAM_API_BASE` to a reachable API/proxy URL before building.
+
+## GitHub Pages deployment
+
+The repository includes a GitHub Actions Pages workflow. In repository Settings → Secrets and variables → Actions, add the `VITE_SUPABASE_URL` repository variable and `VITE_SUPABASE_ANON_KEY` repository secret. The Supabase Edge Function `toonstream-proxy` must be deployed to that project. Then enable GitHub Pages with **GitHub Actions** as the build source. Pushes to `main` publish at `https://jayuu3654-afk.github.io/toonstream-apple/`.

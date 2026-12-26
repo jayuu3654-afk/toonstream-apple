@@ -108,6 +108,7 @@ function toonstreamCacheProxy(): Plugin {
 }
 
 export default defineConfig({
+  base: process.env.GITHUB_ACTIONS ? "/toonstream-apple/" : "/",
   plugins: [react(), tailwindcss(), toonstreamCacheProxy()],
   optimizeDeps: {
     include: ["react", "react-dom", "react-router-dom", "@tanstack/react-query", "lucide-react", "sonner"],

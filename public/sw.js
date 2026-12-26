@@ -1,5 +1,6 @@
 const CACHE = "toonstream-plus-v2";
-const SHELL = ["/manifest.json", "/offline.html", "/icons/icon-192.png"];
+const BASE = new URL(".", self.location).pathname;
+const SHELL = [`${BASE}manifest.json`, `${BASE}offline.html`, `${BASE}icons/icon-192.png`];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
@@ -18,16 +19,16 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/aaip/") || url.pathname.startsWith("/functions/")) return;
+  if (url.pathname.startsWith(`${BASE}aaip/`) || url.pathname.startsWith(`${BASE}functions/`)) return;
 
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req).catch(() => caches.match("/offline.html"))
+      fetch(req).catch(() => caches.match(`${BASE}offline.html`))
     );
     return;
   }
 
-  if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icons/") || url.pathname === "/manifest.json") {
+  if (url.pathname.startsWith(`${BASE}assets/`) || url.pathname.startsWith(`${BASE}icons/`) || url.pathname === `${BASE}manifest.json`) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>

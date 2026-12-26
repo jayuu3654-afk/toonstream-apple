@@ -53,8 +53,12 @@ function mapSourceWithServer(rawUrl: string): { url: string; serverName: string;
   }
 }
 
-const CONFIGURED_BASE = (import.meta.env.VITE_TOONSTREAM_API_BASE as string | undefined)?.trim() || "/aaip";
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
+// Vite's /aaip proxy only exists in the local dev server. On a deployed static
+// site, route catalog requests through the already-deployed Supabase function.
+const CONFIGURED_BASE =
+  (import.meta.env.VITE_TOONSTREAM_API_BASE as string | undefined)?.trim() ||
+  (SUPABASE_URL ? "edge" : "/aaip");
 
 function buildUrl(pathWithQuery: string): string {
   const normalized = pathWithQuery.startsWith("/") ? pathWithQuery : `/${pathWithQuery}`;
