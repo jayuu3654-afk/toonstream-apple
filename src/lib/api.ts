@@ -53,17 +53,22 @@ function mapSourceWithServer(rawUrl: string): { url: string; serverName: string;
   }
 }
 
+const DEFAULT_PROD_PROXY = "https://qahnrypoinbhykvorzya.supabase.co/functions/v1/toonstream-proxy";
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
-// Vite's /aaip proxy only exists in the local dev server. On a deployed static
-// site, route catalog requests through the already-deployed Supabase function.
+const EXPLICIT_BASE = (import.meta.env.VITE_TOONSTREAM_API_BASE as string | undefined)?.trim();
+
+// Use local Vite /aaip cache proxy in dev unless overridden; in production/Bolt.new,
+// automatically route through the deployed Supabase Edge Function proxy.
 const CONFIGURED_BASE =
-  (import.meta.env.VITE_TOONSTREAM_API_BASE as string | undefined)?.trim() ||
-  (SUPABASE_URL ? "edge" : "/aaip");
+  EXPLICIT_BASE || (SUPABASE_URL ? "edge" : import.meta.env.DEV ? "/aaip" : DEFAULT_PROD_PROXY);
 
 function buildUrl(pathWithQuery: string): string {
   const normalized = pathWithQuery.startsWith("/") ? pathWithQuery : `/${pathWithQuery}`;
   if (CONFIGURED_BASE === "edge" && SUPABASE_URL) {
     return `${SUPABASE_URL.replace(/\/+$/, "")}/functions/v1/toonstream-proxy?path=${encodeURIComponent(normalized)}`;
+  }
+  if (CONFIGURED_BASE.includes("/functions/v1/toonstream-proxy")) {
+    return `${CONFIGURED_BASE.replace(/\/+$/, "")}?path=${encodeURIComponent(normalized)}`;
   }
   return `${CONFIGURED_BASE.replace(/\/+$/, "")}${normalized}`;
 }
