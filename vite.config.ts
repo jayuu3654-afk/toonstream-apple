@@ -114,7 +114,10 @@ export default defineConfig({
     include: ["react", "react-dom", "react-router-dom", "@tanstack/react-query", "lucide-react", "sonner"],
   },
   server: {
+    host: true,
     port: 5173,
+    allowedHosts: true,
+    cors: true,
     proxy: {
       "/aaip": {
         target: UPSTREAM,
